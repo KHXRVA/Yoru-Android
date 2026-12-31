@@ -48,7 +48,7 @@ jobs:
           sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
           echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> gradle.properties
           chmod +x gradlew
-          ./gradlew :TMessagesProj:compileNormalStagingJavaWithJavac :TMessagesProj:testNormalStagingUnitTest --tests 'com.khxrva.*' --build-cache --continue 2>&1 | tee build.log
+          ./gradlew :TMessagesProj:compileNormalStagingJavaWithJavac :TMessagesProj:testNormalStagingUnitTest --tests 'com.khxrva.*' -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false --build-cache --continue 2>&1 | tee build.log
       - name: Publish the log
         if: always()
         run: |
