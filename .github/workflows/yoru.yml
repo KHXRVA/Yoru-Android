@@ -1,0 +1,92 @@
+name: Yoru Android
+
+on:
+  push:
+    branches: [yoru]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: yoru-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
+      CCACHE_NOHASHDIR: "true"
+      TELEGRAM_APP_ID: ${{ secrets.TELEGRAM_API_ID }}
+      TELEGRAM_APP_HASH: ${{ secrets.TELEGRAM_API_HASH }}
+      KEYSTORE_PASS: ${{ secrets.YORU_KEYSTORE_PASSWORD }}
+      ALIAS_NAME: yoru
+      ALIAS_PASS: ${{ secrets.YORU_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: recursive
+      - name: Check secrets
+        env:
+          KEYSTORE_DATA: ${{ secrets.YORU_KEYSTORE }}
+        run: |
+          for name in TELEGRAM_APP_ID TELEGRAM_APP_HASH KEYSTORE_DATA KEYSTORE_PASS; do
+            if [ -z "${!name}" ]; then echo "::error::secret for $name is empty"; exit 1; fi
+          done
+          echo "$KEYSTORE_DATA" | base64 -d > "$RUNNER_TEMP/yoru.keystore"
+          echo "YORU_KEYSTORE=$RUNNER_TEMP/yoru.keystore" >> "$GITHUB_ENV"
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL && df -h /
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: yoru
+          max-size: 3G
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties') }}
+          restore-keys: gradle-
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "build-tools;36.0.0 ndk;27.2.12479018 platforms;android-36"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11.9'
+      - run: pip install Cython==3.0.11
+      - name: Build
+        run: |
+          set -o pipefail
+          echo "sdk.dir=${ANDROID_HOME}" > local.properties
+          sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
+          echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> gradle.properties
+          export COMMIT_ID=$GITHUB_SHA BUILD_TIMESTAMP=$(date +%s)
+          chmod +x gradlew
+          ./gradlew :TMessagesProj:assembleStaging --build-cache --continue 2>&1 | tee build.log
+      - name: Collect files
+        run: |
+          mkdir -p out
+          find TMessagesProj/build/outputs/apk -name '*.apk' -exec cp {} out/ \;
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yoru-android-${{ github.run_number }}
+          path: out/*.apk
+          if-no-files-found: error
+          compression-level: 0
+      - name: Publish the log
+        if: always()
+        run: |
+          mkdir log && cd log && git init -q -b ci-log
+          { echo "run $GITHUB_RUN_NUMBER $GITHUB_SHA ${{ job.status }}"; ls -la ../out 2>/dev/null; grep -nE "error:|warning: \[|FAILED|What went wrong|^e: |Execution failed|BUILD " ../build.log | head -300; echo ----; tail -120 ../build.log; } > log.txt || true
+          git add . && git -c user.name=ci -c user.email=ci@localhost commit -qm "run $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ci-log
