@@ -161,6 +161,7 @@ public class NekoChatSettingsActivity extends BaseNekoXSettingsActivity implemen
     }, null));
     private final AbstractConfigCell hideReplyOnForwardRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getHideReplyOnForward(), getString(R.string.HideReplyOnForwardInfo)));
     private final AbstractConfigCell showMessageShotRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getShowMessageShot()));
+    private final AbstractConfigCell disableBotWidgetsRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getDisableBotWidgets(), getString(R.string.DisableBotWidgetsInfo)));
     private final AbstractConfigCell showTimeHintRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getShowTimeHint()));
     private final AbstractConfigCell messageColoredBackgroundRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getMessageColoredBackground(), null));
     private final AbstractConfigCell removeMessageTailRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getRemoveMessageTail()));

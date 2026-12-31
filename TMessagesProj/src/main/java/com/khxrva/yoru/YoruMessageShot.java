@@ -14,9 +14,11 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.util.TypedValue;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.TextView;
 
 import androidx.core.content.FileProvider;
 
@@ -48,6 +50,9 @@ import java.util.function.Consumer;
 public final class YoruMessageShot extends BottomSheet {
 
     private static final long MAX_PIXELS = 24_000_000;
+    private static final int STYLE_CLASSIC = 0;
+    private static final int STYLE_CARDS = 1;
+    private static final int STYLE_CODE = 2;
     private static final int[][] BACKGROUNDS = {
             null,
             {0xFF8E2DE2, 0xFFE100FF},
@@ -65,6 +70,7 @@ public final class YoruMessageShot extends BottomSheet {
     private final boolean group;
     private boolean anonymous;
     private int background;
+    private int style = STYLE_CLASSIC;
     private boolean working;
 
     public static void show(BaseFragment fragment, ArrayList<MessageObject> messages, boolean group) {
@@ -91,7 +97,7 @@ public final class YoruMessageShot extends BottomSheet {
         fixNavigationBar();
         setTitle(getString(R.string.YoruShot), true);
 
-        picture = new LinearLayout(context) {
+        picture = new Column(context) {
             @Override
             protected void dispatchDraw(Canvas canvas) {
                 Drawable wallpaper = Theme.getCachedWallpaperNonBlocking();
@@ -111,26 +117,11 @@ public final class YoruMessageShot extends BottomSheet {
             }
 
             @Override
-            protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
-                boolean result = super.drawChild(canvas, child, drawingTime);
-                if (child instanceof ChatMessageCell cell && !cell.drawPinnedBottom()) {
-                    ImageReceiver avatar = cell.getAvatarImage();
-                    if (avatar != null) {
-                        avatar.setVisible(true, false);
-                        avatar.setImageY(child.getY() + child.getPaddingTop() + cell.getLayoutHeight() - dp(44));
-                        avatar.draw(canvas);
-                    }
-                }
-                return result;
-            }
-
-            @Override
             public boolean onInterceptTouchEvent(MotionEvent event) {
                 return true;
             }
         };
         picture.setOrientation(LinearLayout.VERTICAL);
-        picture.setPadding(0, dp(8), 0, dp(8));
         picture.setWillNotDraw(false);
         fill();
 
@@ -145,6 +136,7 @@ public final class YoruMessageShot extends BottomSheet {
         LinearLayout layout = new LinearLayout(context);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.addView(scroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        layout.addView(createStyles(), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 32, 0f, Gravity.TOP, 0, 10, 0, 0));
         LinearLayout colors = new LinearLayout(context);
         colors.setGravity(Gravity.CENTER);
         for (int i = 0; i < BACKGROUNDS.length; i++) {
@@ -194,8 +186,99 @@ public final class YoruMessageShot extends BottomSheet {
         setCustomView(layout);
     }
 
+    private static class Column extends LinearLayout {
+
+        Column(Context context) {
+            super(context);
+            setOrientation(VERTICAL);
+        }
+
+        @Override
+        protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
+            boolean result = super.drawChild(canvas, child, drawingTime);
+            if (child instanceof ChatMessageCell cell && !cell.drawPinnedBottom()) {
+                ImageReceiver avatar = cell.getAvatarImage();
+                if (avatar != null) {
+                    avatar.setVisible(true, false);
+                    avatar.setImageY(child.getY() + child.getPaddingTop() + cell.getLayoutHeight() - dp(44));
+                    avatar.draw(canvas);
+                }
+            }
+            return result;
+        }
+    }
+
+    private LinearLayout createCard() {
+        Column card = new Column(getContext());
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(Theme.multAlpha(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider) | 0xFF000000, 0.78f));
+        shape.setCornerRadius(dp(16));
+        card.setBackground(shape);
+        card.setPadding(0, dp(8), 0, dp(8));
+        picture.addView(card, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, Gravity.TOP, 0, picture.getChildCount() == 0 ? 0 : 12, 0, 0));
+        return card;
+    }
+
+    private void addWindowButtons(LinearLayout card) {
+        LinearLayout row = new LinearLayout(getContext());
+        for (int color : new int[]{0xFFFF5F56, 0xFFFFBD2E, 0xFF27C93F}) {
+            View dot = new View(getContext());
+            GradientDrawable shape = new GradientDrawable();
+            shape.setShape(GradientDrawable.OVAL);
+            shape.setColor(color);
+            dot.setBackground(shape);
+            row.addView(dot, LayoutHelper.createLinear(10, 10, 0f, Gravity.CENTER_VERTICAL, 0, 0, 7, 0));
+        }
+        card.addView(row, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 18, 0f, Gravity.TOP, 14, 0, 14, 6));
+    }
+
+    private View createStyles() {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER);
+        int[] titles = {R.string.YoruShotClassic, R.string.YoruShotCards, R.string.YoruShotCode};
+        TextView[] views = new TextView[titles.length];
+        Runnable update = () -> {
+            for (int i = 0; i < views.length; i++) {
+                int color = Theme.getColor(i == style ? Theme.key_featuredStickers_addButton : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider);
+                views[i].setTextColor(color);
+                views[i].setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(16), i == style ? Theme.multAlpha(color, 0.12f) : 0, Theme.multAlpha(color, 0.12f)));
+            }
+        };
+        for (int i = 0; i < titles.length; i++) {
+            int index = i;
+            TextView view = new TextView(getContext());
+            view.setText(getString(titles[i]));
+            view.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+            view.setTypeface(AndroidUtilities.bold());
+            view.setGravity(Gravity.CENTER);
+            view.setPadding(dp(12), 0, dp(12), 0);
+            view.setOnClickListener(ignored -> {
+                if (style != index) {
+                    style = index;
+                    update.run();
+                    fill();
+                }
+            });
+            views[i] = view;
+            row.addView(view, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 32, 0f, Gravity.CENTER, 3, 0, 3, 0));
+        }
+        update.run();
+        return row;
+    }
+
     private void fill() {
+        for (ChatMessageCell cell : cells) {
+            if (cell.getParent() instanceof ViewGroup parent) {
+                parent.removeView(cell);
+            }
+        }
         picture.removeAllViews();
+        int side = style == STYLE_CLASSIC ? 0 : dp(16);
+        picture.setPadding(side, style == STYLE_CLASSIC ? dp(8) : dp(20), side, style == STYLE_CLASSIC ? dp(8) : dp(20));
+        LinearLayout target = style == STYLE_CODE ? createCard() : picture;
+        if (style == STYLE_CODE) {
+            addWindowButtons(target);
+        }
         cells.clear();
         for (int i = 0; i < messages.size(); i++) {
             MessageObject message = messages.get(i);
@@ -209,7 +292,10 @@ public final class YoruMessageShot extends BottomSheet {
             cell.setFullyDraw(true);
             cell.setMessageObject(message, null, withNext, withPrevious, false);
             cells.add(cell);
-            picture.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+            if (style == STYLE_CARDS && !withPrevious) {
+                target = createCard();
+            }
+            target.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
         }
         picture.requestLayout();
         picture.invalidate();

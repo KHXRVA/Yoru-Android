@@ -3,6 +3,7 @@ package org.telegram.ui;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.lerp;
 
+import com.khxrva.yoru.YoruWidgets;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -89,7 +90,7 @@ public class BotProfileWidgetActivity extends BaseFragment implements Notificati
     /** The page that shows `userId`'s widget, or null when the bot has none (as far as the client knows): a ProfileActivity then. */
     public static BotProfileWidgetActivity of(int account, long userId) {
         TLRPC.User user = MessagesController.getInstance(account).getUser(userId);
-        if (user == null || !user.bot || WidgetSandboxSession.disabledByConfig()) return null;
+        if (user == null || !user.bot || WidgetSandboxSession.disabledByConfig() || !YoruWidgets.isAllowed(account, userId)) return null;
         TLRPC.UserFull full = MessagesController.getInstance(account).getUserFull(userId);
         if (WidgetProfileDebug.override(userId) == null && (full == null || full.bot_profile_widget == null)) return null;
         Bundle args = new Bundle();

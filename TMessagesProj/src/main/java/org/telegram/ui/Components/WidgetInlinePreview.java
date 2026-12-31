@@ -1,5 +1,6 @@
 package org.telegram.ui.Components;
 
+import com.khxrva.yoru.YoruWidgets;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -40,7 +41,7 @@ public final class WidgetInlinePreview implements WidgetSandboxPlayer.Host {
         this.view = view;
         this.resourcesProvider = resourcesProvider;
         url = WidgetMedia.previewUrl(account, result);
-        message = WidgetMedia.find(url);
+        message = YoruWidgets.isDisabled() ? null : WidgetMedia.find(url);
     }
 
     /** The preview's height in px for a widget `widthPx` wide. */

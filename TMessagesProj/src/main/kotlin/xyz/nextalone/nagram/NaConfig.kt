@@ -825,6 +825,12 @@ object NaConfig {
             ConfigItem.configTypeBool,
             true
         )
+    val disableBotWidgets =
+        addConfig(
+            "DisableBotWidgets",
+            ConfigItem.configTypeBool,
+            false
+        )
     val roundVideoSize =
         addConfig(
             "RoundVideoSize",

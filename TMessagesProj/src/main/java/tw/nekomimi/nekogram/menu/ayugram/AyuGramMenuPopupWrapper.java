@@ -1,5 +1,6 @@
 package tw.nekomimi.nekogram.menu.ayugram;
 
+import com.khxrva.yoru.YoruChatMenu;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -235,6 +236,8 @@ public class AyuGramMenuPopupWrapper {
             showFilteredItem = addItem(mainOptionsContainer, R.drawable.msg_clear_recent, LocaleController.getString(R.string.ShowFilteredMessagesMenuText), false);
             showFilteredItem.setVisibility(View.GONE);
         }
+
+        YoruChatMenu.add(fragment, chatId, dismissMenu, (icon, text) -> addItem(mainOptionsContainer, icon, text, false));
 
         if (showViewDeleted) {
             ActionBarMenuSubItem item = addItem(mainOptionsContainer, R.drawable.msg_view_file, LocaleController.getString(R.string.ViewDeleted), false);

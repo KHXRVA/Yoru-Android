@@ -535,4 +535,16 @@
     <string name="YoruRemoveReactionsSure">Убрать все ваши реакции в этом чате? Сообщения просматриваются по одному, это может занять время.</string>
     <string name="YoruRemoveReactionsProgress">Убираю реакции: %1$d из %2$d</string>
     <string name="YoruRemoveReactionsDone">Убрано реакций: %1$d</string>
+    <string name="DisableBotWidgets">Отключить виджеты ботов</string>
+    <string name="DisableBotWidgetsInfo">Виджеты запускают код бота. Разрешить их для отдельного бота можно прямо в сообщении.</string>
+    <string name="YoruWidgetBlocked">Виджет отключён</string>
+    <string name="YoruWidgetBlockedText">Виджеты запускают код бота. Разрешить их для %1$s?</string>
+    <string name="YoruWidgetAllow">Разрешить</string>
+    <string name="YoruWidgetsAllow">Разрешить виджеты</string>
+    <string name="YoruWidgetsForbid">Запретить виджеты</string>
+    <string name="YoruNotifyFirstOnly">Уведомлять только о первом</string>
+    <string name="YoruNotifyAll">Уведомлять о каждом</string>
+    <string name="YoruShotClassic">Классический</string>
+    <string name="YoruShotCards">Карточки</string>
+    <string name="YoruShotCode">Окно кода</string>
 </resources>

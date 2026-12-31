@@ -9130,6 +9130,18 @@ public class MessageObject {
         forceUpdate = true;
     }
 
+    public void rebuildWidget() {
+        widgetRichMessage = null;
+        if (richLayout != null) {
+            if (richLayout.view != null) {
+                richLayout.detach(richLayout.view);
+            }
+            richLayout = null;
+        }
+        generateLayout(null);
+        forceUpdate = true;
+    }
+
     public void generateLayout(TLRPC.User fromUser) {
         if (type == TYPE_ARTICLE) {
             final int maxWidth = getMaxMessageTextWidth();

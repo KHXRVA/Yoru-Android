@@ -8,6 +8,7 @@
 
 package org.telegram.messenger;
 
+import com.khxrva.yoru.YoruFirstOnly;
 import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.Activity;
@@ -1549,6 +1550,9 @@ public class NotificationsController extends BaseController implements Notificat
                     if (BuildVars.LOGS_ENABLED) {
                         FileLog.d("skipped message because old message with same dialog and message ids exist: did=" + did + ", mid="+mid);
                     }
+                    continue;
+                }
+                if (!messageObject.isOauthPush && !messageObject.isReactionPush && !messageObject.isStoryReactionPush && YoruFirstOnly.isOn(currentAccount, dialogId) && YoruFirstOnly.hasUnread(pushMessages, dialogId)) {
                     continue;
                 }
                 if (edited) {

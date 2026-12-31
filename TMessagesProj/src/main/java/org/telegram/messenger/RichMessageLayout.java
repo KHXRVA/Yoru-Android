@@ -5,6 +5,8 @@ import static org.telegram.messenger.AndroidUtilities.dpf2;
 import static org.telegram.tgnet.TLObject.hasFlag;
 import static org.telegram.tgnet.TLObject.setFlag;
 
+import com.khxrva.yoru.YoruBlockedWidget;
+import com.khxrva.yoru.YoruWidgets;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
@@ -1261,7 +1263,7 @@ public class RichMessageLayout {
             return null;
         } else if (pageBlock instanceof TL_iv.pageBlockEmbed && RichWidgetBlock.supports((TL_iv.pageBlockEmbed) pageBlock)) {
             final TL_iv.pageBlockEmbed embed = (TL_iv.pageBlockEmbed) pageBlock;
-            final RichBlock block = new RichWidgetBlock(this, padding, RichWidgetBlock.contentWidth(embed, maxWidth), embed, blocks.isEmpty());
+            final RichBlock block = !YoruWidgets.isAllowed(messageObject) ? new YoruBlockedWidget(this, padding, maxWidth) : new RichWidgetBlock(this, padding, RichWidgetBlock.contentWidth(embed, maxWidth), embed, blocks.isEmpty());
             blocks.add(block);
             emitCaption(embed.caption, padding, textFlags);
             return block;

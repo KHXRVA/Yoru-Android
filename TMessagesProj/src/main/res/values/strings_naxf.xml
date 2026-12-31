@@ -463,4 +463,16 @@
     <string name="YoruRemoveReactionsSure">Remove all your reactions in this chat? Messages are checked one by one, so it can take a while.</string>
     <string name="YoruRemoveReactionsProgress">Removing reactions: %1$d of %2$d</string>
     <string name="YoruRemoveReactionsDone">Reactions removed: %1$d</string>
+    <string name="DisableBotWidgets">Disable bot widgets</string>
+    <string name="DisableBotWidgetsInfo">Widgets run the bot\'s code. You can allow them for a single bot right in the message.</string>
+    <string name="YoruWidgetBlocked">Widget is off</string>
+    <string name="YoruWidgetBlockedText">Widgets run the bot\'s code. Allow them for %1$s?</string>
+    <string name="YoruWidgetAllow">Allow</string>
+    <string name="YoruWidgetsAllow">Allow widgets</string>
+    <string name="YoruWidgetsForbid">Forbid widgets</string>
+    <string name="YoruNotifyFirstOnly">Notify about the first only</string>
+    <string name="YoruNotifyAll">Notify about every message</string>
+    <string name="YoruShotClassic">Classic</string>
+    <string name="YoruShotCards">Cards</string>
+    <string name="YoruShotCode">Code window</string>
 </resources>
