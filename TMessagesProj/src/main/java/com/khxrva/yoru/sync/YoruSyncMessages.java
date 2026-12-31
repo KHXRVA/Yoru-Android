@@ -31,6 +31,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.NativeByteBuffer;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.io.File;
 import java.nio.ByteBuffer;
@@ -44,23 +45,23 @@ final class YoruSyncMessages {
     private YoruSyncMessages() {
     }
 
-    static String peerText(TLRPC.Peer peer) {
-        if (peer instanceof TLRPC.TL_peerUser) {
+    static String peerText(TLGen_Peer peer) {
+        if (peer instanceof TLGen_Peer_peerUser) {
             return "u" + peer.user_id;
-        } else if (peer instanceof TLRPC.TL_peerChat) {
+        } else if (peer instanceof TLGen_Peer_peerChat) {
             return "g" + peer.chat_id;
-        } else if (peer instanceof TLRPC.TL_peerChannel) {
+        } else if (peer instanceof TLGen_Peer_peerChannel) {
             return "c" + peer.channel_id;
         }
         return null;
     }
 
-    private static String dialogText(int account, long dialogId, TLRPC.Peer peer) {
+    private static String dialogText(int account, long dialogId, TLGen_Peer peer) {
         if (dialogId > 0) {
             return "u" + dialogId;
         }
-        TLRPC.Chat chat = chat(account, -dialogId);
-        boolean channel = chat != null ? ChatObject.isChannel(chat) : peer instanceof TLRPC.TL_peerChannel;
+        TLGen_Chat chat = chat(account, -dialogId);
+        boolean channel = chat != null ? ChatObject.isChannel(chat) : peer instanceof TLGen_Peer_peerChannel;
         return (channel ? "c" : "g") + -dialogId;
     }
 
@@ -77,22 +78,22 @@ final class YoruSyncMessages {
         }
     }
 
-    private static TLRPC.User user(int account, long id) {
-        TLRPC.User user = MessagesController.getInstance(account).getUser(id);
+    private static TLGen_User user(int account, long id) {
+        TLGen_User user = MessagesController.getInstance(account).getUser(id);
         return user != null ? user : MessagesStorage.getInstance(account).getUserSync(id);
     }
 
-    private static TLRPC.Chat chat(int account, long id) {
-        TLRPC.Chat chat = MessagesController.getInstance(account).getChat(id);
+    private static TLGen_Chat chat(int account, long id) {
+        TLGen_Chat chat = MessagesController.getInstance(account).getChat(id);
         return chat != null ? chat : MessagesStorage.getInstance(account).getChatSync(id);
     }
 
     private static String peerName(int account, long dialogId) {
         if (dialogId > 0) {
-            TLRPC.User user = user(account, dialogId);
+            TLGen_User user = user(account, dialogId);
             return user == null ? null : ContactsController.formatName(user);
         }
-        TLRPC.Chat chat = dialogId < 0 ? chat(account, -dialogId) : null;
+        TLGen_Chat chat = dialogId < 0 ? chat(account, -dialogId) : null;
         return chat == null ? null : chat.title;
     }
 
@@ -274,7 +275,7 @@ final class YoruSyncMessages {
         try {
             JSONObject event = new JSONObject().put("t", "del").put("chat", dialogText(account, dialogId, message.peer_id)).put("id", saved.messageId);
             event.put("date", saved.date).put("del", saved.entityCreateDate);
-            TLRPC.Peer from = message.from_id;
+            TLGen_Peer from = message.from_id;
             long fromId = from != null ? DialogObject.getPeerDialogId(from) : dialogId > 0 && message.out ? saved.userId : dialogId;
             event.putOpt("from", from != null ? peerText(from) : fromId > 0 ? "u" + fromId : event.getString("chat"));
             event.putOpt("name", peerName(account, fromId));
@@ -568,12 +569,12 @@ final class YoruSyncMessages {
         if (id <= 0 || TextUtils.isEmpty(name) || user(account, id) != null) {
             return;
         }
-        TLRPC.TL_user user = new TLRPC.TL_user();
+        TLGen_User_user user = new TLGen_User_user();
         user.id = id;
         user.first_name = name;
         user.min = true;
         user.flags = 2 | (1 << 20);
-        ArrayList<TLRPC.User> users = new ArrayList<>();
+        ArrayList<TLGen_User> users = new ArrayList<>();
         users.add(user);
         MessagesStorage.getInstance(account).putUsersAndChats(users, null, true, true);
         AndroidUtilities.runOnUIThread(() -> MessagesController.getInstance(account).putUser(user, true));
@@ -671,7 +672,7 @@ final class YoruSyncMessages {
             case "sticker": {
                 TLRPC.TL_documentAttributeSticker attribute = new TLRPC.TL_documentAttributeSticker();
                 attribute.alt = source.optString("alt");
-                attribute.stickerset = new TLRPC.TL_inputStickerSetEmpty();
+                attribute.stickerset = new TLGen_InputStickerSet_inputStickerSetEmpty();
                 document.attributes.add(attribute);
                 TLRPC.TL_documentAttributeImageSize size = new TLRPC.TL_documentAttributeImageSize();
                 size.w = width;

@@ -39,6 +39,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.TLGen_InputStickerSet_inputStickerSetShortName;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.ActionBarMenuItem;
 import org.telegram.ui.ActionBar.AlertDialog;
@@ -84,8 +85,6 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
     private boolean startingTranslation;
     private String displayedDescription;
     private boolean enableAfterInstallation;
-    private final YoruPluginTrust trust;
-    private boolean impostorAccepted;
 
     @NonNull
     @Override
@@ -203,9 +202,9 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
         subtitleView.setText(subtitle);
         content.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 21, 4, 21, 0));
 
-        trust = validationResult.plugin.getTrust();
-        final boolean danger = trust == YoruPluginTrust.IMPOSTOR || trust == YoruPluginTrust.BLOCKED;
-        final int trustColor = Theme.getColor(danger ? Theme.key_text_RedRegular : trust == YoruPluginTrust.VERIFIED ? Theme.key_windowBackgroundWhiteBlackText : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider);
+        final YoruPluginTrust trust = validationResult.plugin.getTrust();
+        final boolean allowed = validationResult.plugin.mayInstall();
+        final int trustColor = Theme.getColor(!allowed ? Theme.key_text_RedRegular : trust == YoruPluginTrust.VERIFIED ? Theme.key_windowBackgroundWhiteBlackText : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider);
         final LinearLayout trustBadge = new LinearLayout(activity);
         trustBadge.setOrientation(LinearLayout.HORIZONTAL);
         trustBadge.setGravity(Gravity.CENTER);
@@ -271,35 +270,17 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
                 return !installButton.isLoading();
             }
         });
-        installButton.setText(LocaleController.getString(trust == YoruPluginTrust.BLOCKED ? R.string.Close : trust == YoruPluginTrust.IMPOSTOR ? R.string.YoruPluginInstallAnyway : updating ? R.string.UpdatePlugin : R.string.InstallPlugin), false);
+        installButton.setText(LocaleController.getString(!allowed ? R.string.Close : updating ? R.string.UpdatePlugin : R.string.InstallPlugin), false);
         installButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (installButton.isLoading()) {
                     return;
                 }
-                if (trust == YoruPluginTrust.BLOCKED) {
+                if (!allowed) {
                     dismiss();
                     return;
                 }
-                if (trust == YoruPluginTrust.IMPOSTOR && !impostorAccepted) {
-                    AlertDialog sureDialog = new AlertDialog.Builder(activity, resourcesProvider)
-                            .setTitle(YoruRemote.trustTitle(trust))
-                            .setMessage(LocaleController.getString(R.string.YoruPluginImpostorSure))
-                            .setPositiveButton(LocaleController.getString(R.string.YoruPluginInstallAnyway), (dialog, which) -> {
-                                impostorAccepted = true;
-                                v.performClick();
-                            })
-                            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
-                            .create();
-                    sureDialog.show();
-                    TextView sureButton = (TextView) sureDialog.getButton(AlertDialog.BUTTON_POSITIVE);
-                    if (sureButton != null) {
-                        sureButton.setTextColor(getThemedColor(Theme.key_text_RedBold));
-                    }
-                    return;
-                }
-                impostorAccepted = false;
                 PluginsController.PluginsEngine engine = PluginsController.engines.get(PluginsConstants.PYTHON);
                 if (!(engine instanceof PythonPluginsEngine)) {
                     return;
@@ -404,7 +385,7 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
         });
         footer.addView(installButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 12, 12, 12, 12));
 
-        if (trust != YoruPluginTrust.BLOCKED && !validationResult.plugin.isEnabled() && !ExteraConfig.pluginsSafeMode) {
+        if (allowed && !validationResult.plugin.isEnabled() && !ExteraConfig.pluginsSafeMode) {
             final CheckBox2 checkBox = new CheckBox2(activity, 21, resourcesProvider);
             checkBox.setColor(Theme.key_radioBackgroundChecked, Theme.key_checkboxDisabled, Theme.key_checkboxCheck);
             checkBox.setDrawUnchecked(true);
@@ -627,7 +608,7 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
         };
         AndroidUtilities.runOnUIThread(fallback, 300L);
 
-        TLRPC.TL_inputStickerSetShortName inputStickerSet = new TLRPC.TL_inputStickerSetShortName();
+        TLGen_InputStickerSet_inputStickerSetShortName inputStickerSet = new TLGen_InputStickerSet_inputStickerSetShortName();
         inputStickerSet.short_name = plugin.getPack();
         MediaDataController.getInstance(UserConfig.selectedAccount).getStickerSet(inputStickerSet, 0, false, new Utilities.Callback<TLRPC.TL_messages_stickerSet>() {
             @Override

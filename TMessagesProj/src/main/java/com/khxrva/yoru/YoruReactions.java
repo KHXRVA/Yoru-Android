@@ -9,6 +9,7 @@ import org.telegram.messenger.R;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
@@ -58,7 +59,7 @@ public final class YoruReactions {
     }
 
     private void search(int offsetId) {
-        TLRPC.TL_messages_getHistory request = new TLRPC.TL_messages_getHistory();
+        TLMethod_messages_getHistory request = new TLMethod_messages_getHistory();
         request.peer = MessagesController.getInstance(account).getInputPeer(dialogId);
         request.offset_id = offsetId;
         request.limit = 100;
@@ -70,7 +71,7 @@ public final class YoruReactions {
             }
             int count = 0;
             int minId = 0;
-            if (response instanceof TLRPC.messages_Messages result) {
+            if (response instanceof TLGen_messages_Messages result) {
                 count = result.messages.size();
                 for (TLRPC.Message message : result.messages) {
                     minId = minId == 0 ? message.id : Math.min(minId, message.id);
@@ -96,7 +97,7 @@ public final class YoruReactions {
             toast(formatString(R.string.YoruRemoveReactionsDone, found.size()));
             return;
         }
-        TLRPC.TL_messages_sendReaction request = new TLRPC.TL_messages_sendReaction();
+        TLMethod_messages_sendReaction request = new TLMethod_messages_sendReaction();
         request.peer = MessagesController.getInstance(account).getInputPeer(dialogId);
         request.msg_id = found.get(removed);
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
@@ -105,7 +106,7 @@ public final class YoruReactions {
                 AndroidUtilities.runOnUIThread(this::remove, wait * 1000L);
                 return;
             }
-            if (response instanceof TLRPC.Updates updates) {
+            if (response instanceof TLGen_Updates updates) {
                 Utilities.stageQueue.postRunnable(() -> MessagesController.getInstance(account).processUpdates(updates, false));
             }
             removed++;

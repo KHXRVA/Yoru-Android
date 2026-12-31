@@ -146,30 +146,30 @@ public class YoruRemoteTest {
                 .put("ok", new JSONArray().put(good).put(both).put(5).put("short").put("E".repeat(64)))
                 .put("bad", new JSONArray().put("text").put(new JSONObject().put("ru", "р")).put(new JSONObject().put("h", bad).put("ru", "вирус").put("en", "virus")).put(new JSONObject().put("h", both).put("ru", "только")));
         YoruRemoteConfig config = YoruRemoteConfig.parse(body().put("plugins", plugins).toString());
-        assertEquals(YoruPluginTrust.VERIFIED, config.trust(good, "Yoru"));
-        assertEquals(YoruPluginTrust.BLOCKED, config.trust(bad, "Yoru"));
-        assertEquals(YoruPluginTrust.BLOCKED, config.trust(both, ""));
-        assertEquals(YoruPluginTrust.IMPOSTOR, config.trust(other, "@YoruGram"));
-        assertEquals(YoruPluginTrust.UNKNOWN, config.trust(other, "somebody"));
-        assertEquals(YoruPluginTrust.UNKNOWN, config.trust("E".repeat(64), null));
-        assertEquals(YoruPluginTrust.UNKNOWN, config.trust(null, null));
+        assertEquals(YoruPluginTrust.VERIFIED, config.trust(good));
+        assertEquals(YoruPluginTrust.BLOCKED, config.trust(bad));
+        assertEquals(YoruPluginTrust.BLOCKED, config.trust(both));
+        assertEquals(YoruPluginTrust.UNKNOWN, config.trust(other));
+        assertEquals(YoruPluginTrust.UNKNOWN, config.trust("E".repeat(64)));
+        assertEquals(YoruPluginTrust.UNKNOWN, config.trust(null));
         assertEquals("вирус", config.blockedText(bad, true));
         assertEquals("virus", config.blockedText(bad, false));
         assertEquals("только", config.blockedText(both, false));
         assertEquals("", config.blockedText(other, true));
         for (Object broken : new Object[]{"text", 5, new JSONArray(), new JSONObject().put("ok", 1).put("bad", "x"), JSONObject.NULL}) {
-            assertEquals(YoruPluginTrust.UNKNOWN, YoruRemoteConfig.parse(body().put("plugins", broken).toString()).trust(good, null));
+            assertEquals(YoruPluginTrust.UNKNOWN, YoruRemoteConfig.parse(body().put("plugins", broken).toString()).trust(good));
         }
-        assertEquals(YoruPluginTrust.UNKNOWN, YoruRemoteConfig.parse(body().toString()).trust(good, null));
+        assertEquals(YoruPluginTrust.UNKNOWN, YoruRemoteConfig.parse(body().toString()).trust(good));
     }
 
     @Test
     public void findsImpostors() {
-        for (String author : new String[]{"Yoru", " yoru! ", "Y0RU", "\u0443\u043E\u0433u", "\uFF39\uFF4F\uFF52\uFF55", "@YoruGram", "by Yoru_Help_bot", "@shxdw", "\u0455\u04BB\u0445d\u051D"}) {
-            assertTrue(author, YoruPluginTrust.claimsYoru(author));
+        for (String name : new String[]{"YoruGram", "@YoruGram", "Yoru", "yoru", "YorugramChat", "@YorugramChat", "YoruHelp", "@YoruHelp_bot", "Yoru Gram", "Y o r u G r a m", "y.o.r.u.gram", "Y\u043Erugram", "\u0423\u043Eru", "Y0ruGram", "Yoru Team", "YoruTeam", "yoru_official", "by Yoru", "\u041F\u043B\u0430\u0433\u0438\u043D \u043E\u0442 Yoru", "\u041F\u0440\u043E\u0432\u0435\u0440\u043A\u0430 Yoru", "\u0419\u043E\u0440\u0443", "\u0419\u043E\u0440\u0443\u0413\u0440\u0430\u043C", "\u0439\u043E\u0440\u0443 \u0433\u0440\u0430\u043C", "\uFF39\uFF4F\uFF52\uFF55\uFF27\uFF52\uFF41\uFF4D", "Yo\u200Bru", "Y\u00F6rugram", "shxdw", "@shxdw, @other", "YORU", "Yoru!", "YoruPlugins", "\uD835\uDC18\uD835\uDC28\uD835\uDC2B\uD835\uDC2E\uD835\uDC06\uD835\uDC2B\uD835\uDC1A\uD835\uDC26", "\u03A5\u03BFru"}) {
+            assertTrue(name, YoruPluginTrust.claimsYoru(name));
         }
-        for (String author : new String[]{null, "", "Yorumi", "my yoru", "@exteraDev", "\u0419\u043E\u0440\u0443"}) {
-            assertFalse(author, YoruPluginTrust.claimsYoru(author));
+        assertFalse(YoruPluginTrust.claimsYoru(null));
+        for (String name : new String[]{"", "@someone", "Yoruichi", "Yoruba", "AyuGram", "exteraGram", "@mihailkotovski", "\u041F\u043E\u0433\u043E\u0434\u0430", "your plugin", "Your name", "shadow", "Mayor U", "\u0439\u043E\u0440\u0443\u043C", "Yor", "@immat0x1", "YoRHa", "Kaoru"}) {
+            assertFalse(name, YoruPluginTrust.claimsYoru(name));
         }
     }
 

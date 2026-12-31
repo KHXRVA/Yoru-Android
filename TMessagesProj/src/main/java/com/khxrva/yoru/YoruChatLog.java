@@ -7,6 +7,7 @@ import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.MessagesController;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.List;
 
@@ -34,10 +35,10 @@ public final class YoruChatLog {
     private static String name(int account, MessageObject message) {
         long id = message.getFromChatId();
         if (id > 0) {
-            TLRPC.User user = MessagesController.getInstance(account).getUser(id);
+            TLGen_User user = MessagesController.getInstance(account).getUser(id);
             return user == null ? String.valueOf(id) : ContactsController.formatName(user);
         }
-        TLRPC.Chat chat = MessagesController.getInstance(account).getChat(-id);
+        TLGen_Chat chat = MessagesController.getInstance(account).getChat(-id);
         return chat == null ? String.valueOf(id) : chat.title;
     }
 }

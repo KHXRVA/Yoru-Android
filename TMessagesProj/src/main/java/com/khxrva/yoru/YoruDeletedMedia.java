@@ -13,6 +13,7 @@ import org.telegram.messenger.MessagesStorage;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
@@ -97,7 +98,7 @@ public final class YoruDeletedMedia {
                 if (dialogId >= 0) {
                     continue;
                 }
-                TLRPC.Chat chat = MessagesController.getInstance(account).getChat(-dialogId);
+                TLGen_Chat chat = MessagesController.getInstance(account).getChat(-dialogId);
                 if (chat == null) {
                     chat = MessagesStorage.getInstance(account).getChatSync(-dialogId);
                 }

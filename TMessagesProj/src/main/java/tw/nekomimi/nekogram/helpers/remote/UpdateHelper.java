@@ -8,12 +8,14 @@ import org.json.JSONException;
 import org.json.JSONObject;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.FileLoader;
+import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -135,7 +137,7 @@ public class UpdateHelper extends BaseRemoteHelper {
     }
 
     private void getNewVersionMessagesCallback(Delegate delegate, Update json, HashMap<String, Integer> ids, TLObject response) {
-        var update = new TLRPC.TL_help_appUpdate();
+        var update = new TLGen_help_AppUpdate_appUpdate();
         update.version = json.version;
         update.can_not_skip = json.canNotSkip;
         if (json.url != null) {
@@ -147,7 +149,7 @@ public class UpdateHelper extends BaseRemoteHelper {
             return;
         }
         if (response != null) {
-            var res = (TLRPC.messages_Messages) response;
+            var res = (TLGen_messages_Messages) response;
             getMessagesController().removeDeletedMessagesFromArray(CHANNEL_METADATA_ID, res.messages);
             var messages = new HashMap<Integer, TLRPC.Message>();
             for (var message : res.messages) {
@@ -198,9 +200,9 @@ public class UpdateHelper extends BaseRemoteHelper {
         if (ids.isEmpty()) {
             getNewVersionMessagesCallback(delegate, update, null, null);
         } else {
-            var req = new TLRPC.TL_channels_getMessages();
+            var req = new TLMethod_channels_getMessages();
             req.channel = getMessagesController().getInputChannel(CHANNEL_METADATA_ID);
-            req.id = new ArrayList<>(ids.values());
+            req.id = MessagesController.getInputMessages(new ArrayList<>(ids.values()));
             getConnectionsManager().sendRequest(req, (response1, error1) -> {
                 if (error1 == null) {
                     getNewVersionMessagesCallback(delegate, update, ids, response1);

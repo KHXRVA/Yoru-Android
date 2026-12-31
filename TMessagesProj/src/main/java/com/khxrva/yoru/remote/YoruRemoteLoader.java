@@ -8,6 +8,7 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,20 +54,20 @@ public final class YoruRemoteLoader {
         Runnable next = () -> request(account, bots, index + 1, number);
         MessagesController controller = MessagesController.getInstance(account);
         controller.getUserNameResolver().resolve(bots.get(index), id -> {
-            TLRPC.User user = id == null || id <= 0 ? null : controller.getUser(id);
+            TLGen_User user = id == null || id <= 0 ? null : controller.getUser(id);
             if (user == null || !user.bot) {
                 next.run();
                 return;
             }
-            TLRPC.TL_messages_getInlineBotResults req = new TLRPC.TL_messages_getInlineBotResults();
+            TLMethod_messages_getInlineBotResults req = new TLMethod_messages_getInlineBotResults();
             req.bot = controller.getInputUser(user);
             req.peer = controller.getInputPeer(user.id);
             req.query = YoruRemoteCodec.QUERY;
             req.offset = "";
             ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> {
                 List<String> texts = new ArrayList<>();
-                if (response instanceof TLRPC.messages_BotResults) {
-                    for (TLRPC.BotInlineResult result : ((TLRPC.messages_BotResults) response).results) {
+                if (response instanceof TLGen_messages_BotResults) {
+                    for (TLGen_BotInlineResult result : ((TLGen_messages_BotResults) response).results) {
                         if (result.send_message != null && result.send_message.message != null) {
                             texts.add(result.send_message.message);
                         }

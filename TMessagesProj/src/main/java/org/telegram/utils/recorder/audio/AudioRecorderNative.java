@@ -3,6 +3,8 @@ package org.telegram.utils.recorder.audio;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.khxrva.yoru.YoruVoiceQuality;
+
 import java.io.File;
 import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -27,6 +29,7 @@ final class AudioRecorderNative {
         long handle = nCreate(
                 outputFile.getAbsolutePath(),
                 sampleRate,
+                YoruVoiceQuality.bitrate(),
                 prefixFile == null ? null : prefixFile.getAbsolutePath(),
                 prefixStartMs,
                 prefixEndMs
@@ -95,6 +98,7 @@ final class AudioRecorderNative {
     private static native long nCreate(
             String outputPath,
             int sampleRate,
+            int bitrate,
             @Nullable String prefixPath,
             long prefixStartMs,
             long prefixEndMs

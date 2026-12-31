@@ -25,7 +25,6 @@ import com.exteragram.messenger.plugins.ui.components.PluginCell;
 import com.exteragram.messenger.plugins.ui.components.PluginCellDelegate;
 import com.exteragram.messenger.plugins.utils.PluginsWatchdog;
 
-import com.khxrva.yoru.remote.YoruPluginTrust;
 import com.khxrva.yoru.remote.YoruRemote;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -417,9 +416,9 @@ public class PluginsActivity extends BasePreferencesActivity implements Notifica
                     PluginsWatchdog.showNotRespondingAlert(plugin);
                     return;
                 }
-                if (plugin.isBlocked() && !plugin.isEnabled()) {
+                if (!plugin.mayRun() && !plugin.isEnabled()) {
                     BulletinFactory.of(PluginsActivity.this)
-                            .createSimpleBulletin(R.raw.error, YoruRemote.trustText(YoruPluginTrust.BLOCKED, plugin.getHash()))
+                            .createSimpleBulletin(R.raw.error, plugin.getTrustText())
                             .show();
                     return;
                 }

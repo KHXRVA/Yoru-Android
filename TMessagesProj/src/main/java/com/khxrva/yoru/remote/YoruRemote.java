@@ -186,17 +186,16 @@ public final class YoruRemote {
         refresh();
     }
 
-    public static YoruPluginTrust trust(String hash, String author) {
+    public static YoruPluginTrust trust(String hash, String name, String author) {
         load();
         YoruRemoteConfig config = YoruRemote.config;
-        if (config == null) {
-            return YoruPluginTrust.claimsYoru(author) ? YoruPluginTrust.IMPOSTOR : YoruPluginTrust.UNKNOWN;
-        }
-        return config.trust(hash, author);
+        YoruPluginTrust trust = config == null ? YoruPluginTrust.UNKNOWN : config.trust(hash);
+        return trust == YoruPluginTrust.UNKNOWN && (YoruPluginTrust.claimsYoru(name) || YoruPluginTrust.claimsYoru(author)) ? YoruPluginTrust.IMPOSTOR : trust;
     }
 
-    public static boolean isBlocked(String hash) {
-        return trust(hash, null) == YoruPluginTrust.BLOCKED;
+    public static boolean isKnown() {
+        load();
+        return config != null;
     }
 
     public static String trustTitle(YoruPluginTrust trust) {

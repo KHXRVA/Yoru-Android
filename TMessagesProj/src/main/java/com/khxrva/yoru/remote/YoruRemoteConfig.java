@@ -173,14 +173,14 @@ public final class YoruRemoteConfig {
         return value instanceof String && ((String) value).matches("[0-9a-f]{64}");
     }
 
-    YoruPluginTrust trust(String hash, String author) {
+    YoruPluginTrust trust(String hash) {
         if (blockedPlugins.containsKey(hash)) {
             return YoruPluginTrust.BLOCKED;
         }
         if (approvedPlugins.contains(hash)) {
             return YoruPluginTrust.VERIFIED;
         }
-        return YoruPluginTrust.claimsYoru(author) ? YoruPluginTrust.IMPOSTOR : YoruPluginTrust.UNKNOWN;
+        return YoruPluginTrust.UNKNOWN;
     }
 
     String blockedText(String hash, boolean russian) {

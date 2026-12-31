@@ -83,11 +83,20 @@ public class Plugin {
     }
 
     public YoruPluginTrust getTrust() {
-        return YoruRemote.trust(hash, author);
+        return YoruRemote.trust(hash, name, author);
     }
 
-    public boolean isBlocked() {
-        return YoruRemote.isBlocked(hash);
+    public boolean mayInstall() {
+        YoruPluginTrust trust = getTrust();
+        return trust != YoruPluginTrust.BLOCKED && trust != YoruPluginTrust.IMPOSTOR;
+    }
+
+    public boolean mayRun() {
+        return mayInstall() || getTrust() == YoruPluginTrust.IMPOSTOR && !YoruRemote.isKnown();
+    }
+
+    public String getTrustText() {
+        return YoruRemote.trustText(getTrust(), hash);
     }
 
     public String getName() {

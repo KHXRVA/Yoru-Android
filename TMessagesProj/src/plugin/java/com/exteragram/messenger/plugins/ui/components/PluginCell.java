@@ -30,7 +30,6 @@ import com.exteragram.messenger.utils.text.LocaleUtils;
 
 import com.khxrva.yoru.remote.YoruBadgeDrawable;
 import com.khxrva.yoru.remote.YoruPluginTrust;
-import com.khxrva.yoru.remote.YoruRemote;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ImageLocation;
@@ -339,9 +338,9 @@ public class PluginCell extends FrameLayout implements NotificationCenter.Notifi
             icon.setBounds(0, 0, AndroidUtilities.dp(16), AndroidUtilities.dp(16));
         }
         trustView.setCompoundDrawablesRelative(icon, null, null, null);
-        trustView.setText(YoruRemote.trustText(trust, plugin.getHash()));
+        trustView.setText(plugin.getTrustText());
         trustView.setTextColor(Theme.getColor(danger ? Theme.key_text_RedRegular : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
-        checkBox.setAlpha(trust == YoruPluginTrust.BLOCKED ? 0.5f : 1.0f);
+        checkBox.setAlpha(plugin.mayRun() ? 1.0f : 0.5f);
     }
 
     private void bindNormalState() {
@@ -508,7 +507,7 @@ public class PluginCell extends FrameLayout implements NotificationCenter.Notifi
                 item.intValue = (plugin.isNotResponding() ? 1 : 0)
                         | (plugin.isEnabled() ? 2 : 0)
                         | (plugin.hasError() ? 4 : 0);
-                item.text = YoruRemote.trustText(plugin.getTrust(), plugin.getHash());
+                item.text = plugin.getTrustText();
             }
             return item;
         }

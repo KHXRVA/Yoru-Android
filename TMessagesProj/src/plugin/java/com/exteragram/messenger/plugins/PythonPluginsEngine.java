@@ -56,6 +56,11 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.TLGen_MessagesFilter_inputMessagesFilterDocument;
+import org.telegram.tlgen.TLGen_Update;
+import org.telegram.tlgen.TLGen_Updates;
+import org.telegram.tlgen.TLGen_help_AppUpdate_appUpdate;
+import org.telegram.tlgen.TLGen_messages_Messages;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.UItem;
@@ -1194,7 +1199,7 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
         if (pluginInstances.containsKey(pluginId)) {
             unloadPlugin(pluginId);
         }
-        if (shouldEnable && plugin.isBlocked()) {
+        if (shouldEnable && !plugin.mayRun()) {
             shouldEnable = false;
             getPluginsController().preferences.edit().putBoolean(PluginsController.PREF_PLUGIN_ENABLED_KEY_PREFIX + pluginId, false).apply();
             YoruRemote.pluginBlocked(plugin.getName());
@@ -1383,9 +1388,9 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
             if (plugin == null) {
                 throw new Exception("Plugin not found: " + pluginId);
             }
-            if (enabled && plugin.isBlocked()) {
+            if (enabled && !plugin.mayRun()) {
                 if (callback != null) {
-                    String text = YoruRemote.trustText(YoruPluginTrust.BLOCKED, plugin.getHash());
+                    String text = plugin.getTrustText();
                     AndroidUtilities.runOnUIThread(() -> callback.run(text));
                 }
                 return;
@@ -1501,8 +1506,8 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
                     throw new IOException(validation.error != null ? validation.error : "Cannot validate plugin metadata");
                 }
                 resolvedPlugin = validation.plugin;
-                if (resolvedPlugin.isBlocked()) {
-                    throw new IOException(YoruRemote.trustText(YoruPluginTrust.BLOCKED, resolvedPlugin.getHash()));
+                if (!resolvedPlugin.mayInstall()) {
+                    throw new IOException(resolvedPlugin.getTrustText());
                 }
                 pluginId = resolvedPlugin.getId();
                 if (plugin != null && !pluginId.equals(plugin.getId())) {
@@ -2045,15 +2050,15 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
     }
 
     @Override
-    public PluginsController.HookResult<TLRPC.Update> executeUpdateHook(String hookName, int account, TLRPC.Update update, String pluginId) {
-        return executeHook(pluginId, update, TLRPC.Update.class, PluginsConstants.UPDATE,
+    public PluginsController.HookResult<TLGen_Update> executeUpdateHook(String hookName, int account, TLGen_Update update, String pluginId) {
+        return executeHook(pluginId, update, TLGen_Update.class, PluginsConstants.UPDATE,
                 (plugin, value) -> callAccountHook(account, plugin, "on_update_hook", hookName, account, value),
                 error -> FileLog.e("Failed to execute on_update_hook for " + hookName, error));
     }
 
     @Override
-    public PluginsController.HookResult<TLRPC.Updates> executeUpdatesHook(String hookName, int account, TLRPC.Updates updates, String pluginId) {
-        return executeHook(pluginId, updates, TLRPC.Updates.class, PluginsConstants.UPDATES,
+    public PluginsController.HookResult<TLGen_Updates> executeUpdatesHook(String hookName, int account, TLGen_Updates updates, String pluginId) {
+        return executeHook(pluginId, updates, TLGen_Updates.class, PluginsConstants.UPDATES,
                 (plugin, value) -> callAccountHook(account, plugin, "on_updates_hook", hookName, account, value),
                 error -> FileLog.e("Failed to execute on_updates_hook for " + hookName, error));
     }
@@ -2637,7 +2642,7 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
             notifyWhenChangeStatus = value;
         }
 
-        public static class PythonSdkUpdateInfo extends TLRPC.TL_help_appUpdate {
+        public static class PythonSdkUpdateInfo extends TLGen_help_AppUpdate_appUpdate {
             public TLRPC.Message message;
             public boolean available;
             public String channel;
@@ -2859,7 +2864,7 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
             ExteraConfig.editor.putLong("sdkUpdateScheduleTimestamp", now).apply();
             updateStatus(STATUS_CHECKING);
             lastCheckUpdateTime = now;
-            RemoteUtils.searchMessages("python_sdk", new TLRPC.TL_inputMessagesFilterDocument(), (messages, error) -> {
+            RemoteUtils.searchMessages("python_sdk", new TLGen_MessagesFilter_inputMessagesFilterDocument(), (messages, error) -> {
                 PythonSdkUpdateInfo updateInfo = null;
                 boolean handled = false;
                 if (error != null) {
@@ -2913,7 +2918,7 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
             }
         }
 
-        public static PythonSdkUpdateInfo parsePythonSdkUpdateResponse(TLRPC.messages_Messages res) {
+        public static PythonSdkUpdateInfo parsePythonSdkUpdateResponse(TLGen_messages_Messages res) {
             PythonSdkUpdateInfo updateInfo = new PythonSdkUpdateInfo();
             for (TLRPC.Message message : res.messages) {
                 if (!(message instanceof TLRPC.TL_message)) {

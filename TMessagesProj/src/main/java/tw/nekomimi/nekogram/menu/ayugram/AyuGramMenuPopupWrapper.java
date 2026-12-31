@@ -50,6 +50,7 @@ public class AyuGramMenuPopupWrapper {
 
     public final FrameLayout swipeBack;
     public ActionBarMenuSubItem showFilteredItem;
+    private ActionBarMenuSubItem deletedVisibilityItem;
 
     private final ChatActivity fragment;
     private final PopupSwipeBackLayout popupSwipeBackLayout;
@@ -175,6 +176,12 @@ public class AyuGramMenuPopupWrapper {
             }
 
             @Override
+            protected void onAttachedToWindow() {
+                super.onAttachedToWindow();
+                updateDeletedVisibilityItem();
+            }
+
+            @Override
             protected void onDetachedFromWindow() {
                 resetDetail();
                 super.onDetachedFromWindow();
@@ -219,6 +226,15 @@ public class AyuGramMenuPopupWrapper {
             item.setOnClickListener(open);
             item.setRightIcon(R.drawable.msg_arrowright, open);
         }
+
+        // Visibility of existing rows is independent of saving future deletions.
+        deletedVisibilityItem = addItem(mainOptionsContainer, R.drawable.hide_title, LocaleController.getString(R.string.HideDeletedMessages), false);
+        updateDeletedVisibilityItem();
+        deletedVisibilityItem.setOnClickListener(v -> {
+            fragment.toggleAyuDeletedMessages();
+            updateDeletedVisibilityItem();
+            if (dismissMenu != null) dismissMenu.run();
+        });
 
         if (showRegexFilters) {
             ActionBarMenuSubItem item = addItem(mainOptionsContainer, R.drawable.hide_title, LocaleController.getString(R.string.RegexFilters), false);
@@ -306,6 +322,13 @@ public class AyuGramMenuPopupWrapper {
         cell.setMinimumWidth(AndroidUtilities.dp(196));
         container.addView(cell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48));
         return cell;
+    }
+
+    private void updateDeletedVisibilityItem() {
+        if (deletedVisibilityItem == null) return;
+        boolean hidden = fragment.areAyuDeletedMessagesHidden();
+        deletedVisibilityItem.setTextAndIcon(LocaleController.getString(hidden ? R.string.ShowDeletedMessages : R.string.HideDeletedMessages),
+                hidden ? R.drawable.msg_view_file : R.drawable.hide_title);
     }
 
     private View createGap() {

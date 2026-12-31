@@ -8,6 +8,7 @@ import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -22,7 +23,7 @@ public final class YoruUpdates {
     private static final int MAX_SIZE = 2 * 1024 * 1024;
 
     public interface Callback {
-        void run(TLRPC.TL_help_appUpdate update, String error);
+        void run(TLGen_help_AppUpdate_appUpdate update, String error);
     }
 
     private YoruUpdates() {
@@ -30,7 +31,7 @@ public final class YoruUpdates {
 
     public static void check(boolean beta, Callback callback) {
         Utilities.globalQueue.postRunnable(() -> {
-            TLRPC.TL_help_appUpdate update = null;
+            TLGen_help_AppUpdate_appUpdate update = null;
             String error = null;
             try {
                 update = find(new JSONArray(load()), beta, BuildConfig.BUILD_TIMESTAMP, "plugin".equals(BuildConfig.FLAVOR), Build.SUPPORTED_ABIS);
@@ -69,7 +70,7 @@ public final class YoruUpdates {
         }
     }
 
-    static TLRPC.TL_help_appUpdate find(JSONArray releases, boolean beta, long built, boolean plugins, String[] abis) {
+    static TLGen_help_AppUpdate_appUpdate find(JSONArray releases, boolean beta, long built, boolean plugins, String[] abis) {
         for (int i = 0; i < releases.length(); i++) {
             JSONObject release = releases.optJSONObject(i);
             if (release == null || release.optBoolean("draft") || release.optBoolean("prerelease") && !beta) {
@@ -79,7 +80,7 @@ public final class YoruUpdates {
             if (url == null) {
                 continue;
             }
-            TLRPC.TL_help_appUpdate update = new TLRPC.TL_help_appUpdate();
+            TLGen_help_AppUpdate_appUpdate update = new TLGen_help_AppUpdate_appUpdate();
             update.version = release.optString("tag_name");
             update.text = release.optString("body");
             update.url = url;

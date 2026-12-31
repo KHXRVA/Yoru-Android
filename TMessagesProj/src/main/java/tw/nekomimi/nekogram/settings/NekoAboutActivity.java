@@ -30,6 +30,8 @@ import tw.nekomimi.nekogram.utils.AndroidUtil;
 
 public class NekoAboutActivity extends BaseNekoSettingsActivity {
 
+    private static final String OFFICIAL_GROUP = "Nagram_XF_Chat";
+
     @Override
     protected boolean useSimpleActionBar() {
         return true;

@@ -28,6 +28,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
+import org.telegram.tlgen.*;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -86,7 +87,7 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
     private YoruSyncKey key;
     private YoruSyncCodec codec;
     private YoruSyncState state;
-    private TLRPC.InputPeer inputPeer;
+    private TLGen_InputPeer inputPeer;
     private int generation;
     private int problem;
     private long lastPoll;
@@ -281,15 +282,15 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
     }
 
     public void createChannel(Consumer<Boolean> done) {
-        TLRPC.TL_channels_createChannel request = new TLRPC.TL_channels_createChannel();
+        TLMethod_channels_createChannel request = new TLMethod_channels_createChannel();
         request.broadcast = true;
         request.title = "Yoru Sync";
         request.about = "";
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
-            TLRPC.Chat chat = null;
-            if (response instanceof TLRPC.Updates updates) {
+            TLGen_Chat chat = null;
+            if (response instanceof TLGen_Updates updates) {
                 MessagesController.getInstance(account).processUpdates(updates, false);
-                for (TLRPC.Chat item : updates.chats) {
+                for (TLGen_Chat item : updates.chats) {
                     if (ChatObject.isChannel(item)) {
                         chat = item;
                     }
@@ -308,7 +309,7 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         }));
     }
 
-    public void useChannel(TLRPC.Chat chat) {
+    public void useChannel(TLGen_Chat chat) {
         connect(YoruSyncKey.create(UserConfig.getInstance(account).getClientUserId(), chat.id, chat.access_hash).text());
     }
 
@@ -431,19 +432,19 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         }
         lastResolve = clock;
         polling = true;
-        TLRPC.TL_inputChannel channel = new TLRPC.TL_inputChannel();
+        TLGen_InputChannel_inputChannel channel = new TLGen_InputChannel_inputChannel();
         channel.channel_id = key.channelId;
         channel.access_hash = key.accessHash;
-        TLRPC.TL_channels_getChannels request = new TLRPC.TL_channels_getChannels();
+        TLMethod_channels_getChannels request = new TLMethod_channels_getChannels();
         request.id.add(channel);
         request(request, response -> {
             polling = false;
             problem = PROBLEM_CHANNEL;
-            if (response instanceof TLRPC.messages_Chats chats) {
-                for (TLRPC.Chat chat : chats.chats) {
-                    if (chat.id == key.channelId && !(chat instanceof TLRPC.TL_channelForbidden) && !ChatObject.isNotInChat(chat)) {
+            if (response instanceof TLGen_messages_Chats chats) {
+                for (TLGen_Chat chat : chats.chats) {
+                    if (chat.id == key.channelId && !(chat instanceof TLGen_Chat_channelForbidden) && !ChatObject.isNotInChat(chat)) {
                         AndroidUtilities.runOnUIThread(() -> MessagesController.getInstance(account).putChat(chat, false));
-                        TLRPC.TL_inputPeerChannel peer = new TLRPC.TL_inputPeerChannel();
+                        TLGen_InputPeer_inputPeerChannel peer = new TLGen_InputPeer_inputPeerChannel();
                         peer.channel_id = key.channelId;
                         peer.access_hash = key.accessHash;
                         inputPeer = peer;
@@ -465,14 +466,14 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
     }
 
     private void loadPosts(int from, ArrayList<Need> needs) {
-        TLRPC.TL_messages_getHistory request = new TLRPC.TL_messages_getHistory();
+        TLMethod_messages_getHistory request = new TLMethod_messages_getHistory();
         request.peer = inputPeer;
         request.offset_id = from + 1;
         request.add_offset = -100;
         request.limit = 100;
         request.min_id = from;
         request(request, response -> {
-            if (!(response instanceof TLRPC.messages_Messages messages)) {
+            if (!(response instanceof TLGen_messages_Messages messages)) {
                 finishPoll(needs, false);
                 return;
             }
@@ -650,7 +651,7 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
             request = message;
         }
         request(request, response -> {
-            if (response instanceof TLRPC.Updates updates) {
+            if (response instanceof TLGen_Updates updates) {
                 MessagesController.getInstance(account).processUpdates(updates, false);
             }
             done.accept(response != null);
@@ -688,7 +689,7 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         });
     }
 
-    private void sendUploaded(String mediaKey, long size, File encrypted, TLRPC.InputFile file, int current) {
+    private void sendUploaded(String mediaKey, long size, File encrypted, TLGen_InputFile file, int current) {
         TLRPC.TL_inputMediaUploadedDocument media = new TLRPC.TL_inputMediaUploadedDocument();
         media.file = file;
         media.force_file = true;
@@ -800,14 +801,14 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
             return;
         }
         ArrayList<Integer> ids = new ArrayList<>(removable.subList(0, Math.min(removable.size(), 100)));
-        TLRPC.TL_channels_deleteMessages request = new TLRPC.TL_channels_deleteMessages();
-        TLRPC.TL_inputChannel channel = new TLRPC.TL_inputChannel();
+        TLMethod_channels_deleteMessages request = new TLMethod_channels_deleteMessages();
+        TLGen_InputChannel_inputChannel channel = new TLGen_InputChannel_inputChannel();
         channel.channel_id = key.channelId;
         channel.access_hash = key.accessHash;
         request.channel = channel;
         request.id = ids;
         request(request, response -> {
-            if (response instanceof TLRPC.TL_messages_affectedMessages result) {
+            if (response instanceof TLGen_messages_AffectedMessages result) {
                 MessagesController.getInstance(account).processNewChannelDifferenceParams(result.pts, result.pts_count, key.channelId);
                 state.removed(ids);
                 saveState();

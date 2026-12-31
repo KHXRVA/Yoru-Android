@@ -553,10 +553,8 @@
     <string name="YoruPluginVerified">Проверено Yoru</string>
     <string name="YoruPluginUnknown">Не проверено Yoru</string>
     <string name="YoruPluginUnknownAbout">имя автора указал сам плагин</string>
-    <string name="YoruPluginImpostor">Автор не подтверждён</string>
-    <string name="YoruPluginImpostorAbout">плагин выдаёт себя за работу Yoru, но этот файл не одобрен</string>
-    <string name="YoruPluginImpostorSure">Плагин выдаёт себя за работу Yoru, но этот файл не одобрен. Всё равно установить?</string>
+    <string name="YoruPluginImpostor">Выдаёт себя за Yoru</string>
+    <string name="YoruPluginImpostorAbout">с именем Yoru можно ставить только одобренные плагины, а этот файл не одобрен</string>
     <string name="YoruPluginBlocked">Заблокирован Yoru</string>
     <string name="YoruPluginBlockedNotice">Плагин %1$s заблокирован и выключен.</string>
-    <string name="YoruPluginInstallAnyway">Всё равно установить</string>
 </resources>
