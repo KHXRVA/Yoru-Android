@@ -25,6 +25,8 @@ import com.exteragram.messenger.plugins.ui.components.PluginCell;
 import com.exteragram.messenger.plugins.ui.components.PluginCellDelegate;
 import com.exteragram.messenger.plugins.utils.PluginsWatchdog;
 
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
@@ -236,6 +238,10 @@ public class PluginsActivity extends BasePreferencesActivity implements Notifica
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         if (!searching) {
             items.add(createPluginsEngineItem());
+            String off = YoruRemote.offText(YoruRemote.Feature.PLUGINS);
+            if (off != null) {
+                items.add(UItem.asShadow(off));
+            }
             UItem runtimeIssueItem = createRuntimeIssueItem();
             if (runtimeIssueItem != null) {
                 items.add(runtimeIssueItem);
@@ -323,7 +329,8 @@ public class PluginsActivity extends BasePreferencesActivity implements Notifica
 
     private UItem createPluginsEngineItem() {
         return UItem.asRippleCheck(BUTTON_TOGGLE_ENGINE, LocaleController.getString(R.string.EnablePluginsEngine))
-                .setChecked(ExteraConfig.pluginsEngine);
+                .setChecked(YoruRemote.isOff(YoruRemote.Feature.PLUGINS) ? YoruRemote.isPluginsEngineChosen() : ExteraConfig.pluginsEngine)
+                .setEnabled(!YoruRemote.isOff(YoruRemote.Feature.PLUGINS));
     }
 
     private UItem createRuntimeIssueItem() {
@@ -472,7 +479,7 @@ public class PluginsActivity extends BasePreferencesActivity implements Notifica
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
-        if (item != null && item.id == BUTTON_TOGGLE_ENGINE) {
+        if (item != null && item.id == BUTTON_TOGGLE_ENGINE && !YoruRemote.isOff(YoruRemote.Feature.PLUGINS)) {
             if (ExteraConfig.pluginsEngine || ExteraConfig.preferences.getBoolean("pluginsRiskAccepted", false)) {
                 togglePluginsEngine(view, item);
             } else {

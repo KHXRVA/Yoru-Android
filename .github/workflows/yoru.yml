@@ -69,7 +69,7 @@ jobs:
           echo "sdk.dir=${ANDROID_HOME}" > local.properties
           sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
           echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> gradle.properties
-          export COMMIT_ID=$GITHUB_SHA BUILD_TIMESTAMP=$(date +%s)
+          export COMMIT_ID=$GITHUB_SHA YORU_BUILD=$GITHUB_RUN_NUMBER BUILD_TIMESTAMP=$(date +%s)
           echo "BUILD_TIMESTAMP=$BUILD_TIMESTAMP" >> "$GITHUB_ENV"
           chmod +x gradlew
           ./gradlew :TMessagesProj:assembleStaging --build-cache --continue 2>&1 | tee build.log

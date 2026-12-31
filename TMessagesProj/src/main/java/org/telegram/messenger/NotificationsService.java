@@ -8,6 +8,8 @@
 
 package org.telegram.messenger;
 
+import com.khxrva.yoru.remote.YoruRemote;
+
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -69,7 +71,7 @@ public class NotificationsService extends Service {
         } catch (Throwable ignore) {
         }
         SharedPreferences preferences = MessagesController.getGlobalNotificationsSettings();
-        if (preferences.getBoolean("pushService", true)) {
+        if (preferences.getBoolean("pushService", true) && !YoruRemote.isOff(YoruRemote.Feature.BACKGROUND)) {
             Intent intent = new Intent("org.telegram.start");
             intent.setPackage(getPackageName());
             try {

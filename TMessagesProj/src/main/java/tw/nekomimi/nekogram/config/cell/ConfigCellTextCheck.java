@@ -4,6 +4,8 @@ import static org.telegram.messenger.LocaleController.getString;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BotWebViewVibrationEffect;
 import org.telegram.ui.Cells.TextCheckCell;
@@ -50,13 +52,13 @@ public class ConfigCellTextCheck extends AbstractConfigCell implements WithBindC
     }
 
     public boolean isEnabled() {
-        return enabled;
+        return enabled && !YoruRemote.isOff(bindConfig.remote);
     }
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
         if (this.cell != null) {
-            this.cell.setEnabled(this.enabled);
+            this.cell.setEnabled(isEnabled());
         }
     }
 
@@ -68,16 +70,18 @@ public class ConfigCellTextCheck extends AbstractConfigCell implements WithBindC
     public void onBindViewHolder(RecyclerView.ViewHolder holder) {
         TextCheckCell cell = (TextCheckCell) holder.itemView;
         this.cell = cell;
+        String off = YoruRemote.offText(bindConfig.remote);
+        String subtitle = off == null ? this.subtitle : off;
         if (subtitle == null) {
-            cell.setTextAndCheck(title, bindConfig.Bool(), cellGroup.needSetDivider(this), true);
+            cell.setTextAndCheck(title, bindConfig.isChosen(), cellGroup.needSetDivider(this), true);
         } else {
-            cell.setTextAndValueAndCheck(title.toString(), subtitle, bindConfig.Bool(), true, cellGroup.needSetDivider(this), true);
+            cell.setTextAndValueAndCheck(title.toString(), subtitle, bindConfig.isChosen(), true, cellGroup.needSetDivider(this), true);
         }
-        cell.setEnabled(enabled, null);
+        cell.setEnabled(isEnabled(), null);
     }
 
     public void onClick(TextCheckCell cell) {
-        if (!enabled) return;
+        if (!isEnabled()) return;
         if (blockEnable && !bindConfig.Bool()) {
             cell.setChecked(false);
             BotWebViewVibrationEffect.APP_ERROR.vibrate();

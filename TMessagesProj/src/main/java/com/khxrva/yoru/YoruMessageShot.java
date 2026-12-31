@@ -22,6 +22,8 @@ import android.widget.TextView;
 
 import androidx.core.content.FileProvider;
 
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.FileLoader;
@@ -75,6 +77,11 @@ public final class YoruMessageShot extends BottomSheet {
 
     public static void show(BaseFragment fragment, ArrayList<MessageObject> messages, boolean group) {
         if (fragment.getParentActivity() == null || messages.isEmpty()) {
+            return;
+        }
+        String off = YoruRemote.offText(YoruRemote.Feature.SHOTS);
+        if (off != null) {
+            BulletinFactory.of(fragment).createErrorBulletin(off).show();
             return;
         }
         fragment.showDialog(new YoruMessageShot(fragment, messages, group));

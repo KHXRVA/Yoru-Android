@@ -449,6 +449,9 @@
     <string name="LocalPremiumEmojiHint">У вас нет подписки **Telegram Premium**, поэтому этот эмодзи увидят только пользователи **совместимых клиентов**.</string>
     <string name="YoruCredits">Основано на Telegram, Nagram XF, AyuGram и exteraGram. Спасибо их авторам.</string>
     <string name="YoruContact">Связь</string>
+    <string name="YoruGetBadge">Получить значок</string>
+    <string name="YoruRemoteOff">Временно отключено: чиним ошибку. Ваш выбор сохранён.</string>
+    <string name="YoruRemoteVersion">Вышла Yoru {name}</string>
     <string name="PluginsDisclaimerTitle">Плагины на ваш риск</string>
     <string name="PluginsDisclaimerText">Плагины пишут сторонние люди. Yoru их не проверяет, не модерирует и не отвечает за последствия: блокировку аккаунта, потерю данных или денег.\n\nПлагин получает полный доступ к приложению и аккаунту. Устанавливайте только то, чему доверяете.\n\nЕсли приложение упадёт из-за плагина, при следующем запуске он выключится.</string>
     <string name="PluginsDisclaimerAgree">Беру ответственность на себя</string>

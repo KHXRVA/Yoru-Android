@@ -9,6 +9,8 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.BuildVars;
@@ -43,6 +45,7 @@ public class NekoAboutActivity extends BaseNekoSettingsActivity {
     private int linksHeaderRow;
     private int forkChannelRow;
     private int channelTipsRow;
+    private int badgeRow;
     private int sourceCodeRow;
     private int datacenterStatusRow;
     private int linksShadowRow;
@@ -66,6 +69,7 @@ public class NekoAboutActivity extends BaseNekoSettingsActivity {
         linksHeaderRow = addRow();
         forkChannelRow = addRow();
         channelTipsRow = addRow();
+        badgeRow = addRow();
         sourceCodeRow = addRow();
         datacenterStatusRow = addRow();
         linksShadowRow = addRow();
@@ -78,7 +82,7 @@ public class NekoAboutActivity extends BaseNekoSettingsActivity {
 
     private String getSimpleVersion() {
         String versionName = BuildConfig.VERSION_NAME.split("-")[0];
-        return "Yoru v" + versionName;
+        return "Yoru v" + versionName + " (" + BuildConfig.VERSION_CODE + ")";
     }
 
     @Override
@@ -109,7 +113,9 @@ public class NekoAboutActivity extends BaseNekoSettingsActivity {
         } else if (position == forkChannelRow) {
             MessagesController.getInstance(currentAccount).openByUserName("YoruGram", NekoAboutActivity.this, 1);
         } else if (position == channelTipsRow) {
-            Browser.openUrl(getParentActivity(), "https://t.me/shxdw");
+            Browser.openUrl(getParentActivity(), YoruRemote.supportUrl("ask"));
+        } else if (position == badgeRow) {
+            Browser.openUrl(getParentActivity(), YoruRemote.supportUrl("badge"));
         } else if (position == sourceCodeRow) {
             Browser.openUrl(getParentActivity(), "https://github.com/KHXRVA/Yoru-Android");
         } else if (position == datacenterStatusRow) {
@@ -122,6 +128,7 @@ public class NekoAboutActivity extends BaseNekoSettingsActivity {
         linksHeaderRow += 2;
         forkChannelRow += 2;
         channelTipsRow += 2;
+        badgeRow += 2;
         sourceCodeRow += 2;
         datacenterStatusRow += 2;
         linksShadowRow += 2;
@@ -133,6 +140,7 @@ public class NekoAboutActivity extends BaseNekoSettingsActivity {
         linksHeaderRow -= 2;
         forkChannelRow -= 2;
         channelTipsRow -= 2;
+        badgeRow -= 2;
         sourceCodeRow -= 2;
         datacenterStatusRow -= 2;
         linksShadowRow -= 2;
@@ -179,7 +187,9 @@ public class NekoAboutActivity extends BaseNekoSettingsActivity {
                     } else if (position == forkChannelRow) {
                         textCell.setTextAndValueAndIcon(getString(R.string.NagramXForkChannel), "@YoruGram", R.drawable.msg_channel, true);
                     } else if (position == channelTipsRow) {
-                        textCell.setTextAndValueAndIcon(getString(R.string.YoruContact), "@shxdw", R.drawable.msg_viewchats, true);
+                        textCell.setTextAndValueAndIcon(getString(R.string.YoruContact), "@" + YoruRemote.support(), R.drawable.msg_viewchats, true);
+                    } else if (position == badgeRow) {
+                        textCell.setTextAndIcon(getString(R.string.YoruGetBadge), R.drawable.menu_supporter_badge, true);
                     } else if (position == sourceCodeRow) {
                         textCell.setTextAndValueAndIcon(getString(R.string.SourceCode), "GitHub", R.drawable.github_logo_white, true);
                     } else if (position == datacenterStatusRow) {

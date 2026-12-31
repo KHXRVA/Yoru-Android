@@ -377,6 +377,9 @@
     <string name="LocalPremiumEmojiHint">You do not have a **Telegram Premium** subscription, so only users on **compatible clients** will be able to see this emoji.</string>
     <string name="YoruCredits">Based on Telegram, Nagram XF, AyuGram and exteraGram. Thanks to their authors.</string>
     <string name="YoruContact">Contact</string>
+    <string name="YoruGetBadge">Get a Badge</string>
+    <string name="YoruRemoteOff">Temporarily turned off while we fix a problem. Your choice is kept.</string>
+    <string name="YoruRemoteVersion">Yoru {name} is available</string>
     <string name="PluginsDisclaimerTitle">Plugins are at your own risk</string>
     <string name="PluginsDisclaimerText">Plugins are written by other people. Yoru does not check, moderate or support them and is not responsible for the consequences: a blocked account, lost data or money.\n\nA plugin gets full access to the app and your account. Install only what you trust.\n\nIf the app crashes because of a plugin, it is turned off at the next start.</string>
     <string name="PluginsDisclaimerAgree">I take responsibility</string>

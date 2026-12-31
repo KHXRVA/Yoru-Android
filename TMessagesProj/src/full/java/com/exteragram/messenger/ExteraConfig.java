@@ -7,6 +7,8 @@ import com.exteragram.messenger.badges.BadgesController;
 import com.exteragram.messenger.plugins.PluginsConstants;
 import com.exteragram.messenger.plugins.PluginsController;
 
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.ApplicationLoader;
 
 import java.util.Collections;
@@ -64,7 +66,7 @@ public final class ExteraConfig {
             }
             preferences = context.getSharedPreferences("exteraconfig", Context.MODE_PRIVATE);
             editor = preferences.edit();
-            pluginsEngine = PluginsController.isPluginEngineSupported() && preferences.getBoolean("pluginsEngine", false);
+            pluginsEngine = PluginsController.isPluginEngineSupported() && preferences.getBoolean("pluginsEngine", false) && !YoruRemote.isOff(YoruRemote.Feature.PLUGINS);
             pluginsSafeMode = preferences.getBoolean("pluginsSafeMode", false);
             pluginsDevMode = preferences.getBoolean("pluginsDevMode", false);
             pluginsCompactView = preferences.getBoolean("pluginsCompactView", false);

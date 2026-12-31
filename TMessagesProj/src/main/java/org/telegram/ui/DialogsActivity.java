@@ -96,6 +96,9 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import com.khxrva.yoru.remote.YoruRemote;
+import com.khxrva.yoru.remote.YoruRemoteConfig;
+
 import org.telegram.ui.recyclerview.LinearSmoothScrollerCustom;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager.widget.ViewPager;
@@ -2921,6 +2924,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 .add(NotificationCenter.mainUserInfoChanged);
 
             observersGroup.addGlobal(NotificationCenter.didSetPasscode);
+            observersGroup.addGlobal(YoruRemote.DID_CHANGE);
         }
         observersGroup
             .add(NotificationCenter.messagesDeleted)
@@ -6216,6 +6220,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
 
         boolean dialogsHintCellVisible;
+        final YoruRemoteConfig.News yoruNews = folderId == 0 && communityId == 0 && initialDialogsType == DIALOGS_TYPE_DEFAULT ? YoruRemote.news() : null;
 
         if (dialogsHintCell != null) {
             try {
@@ -6236,6 +6241,19 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 false,
                 true
             );
+        } else if (yoruNews != null) {
+            dialogsHintCellVisible = true;
+            dialogsHintCell.setOnClickListener(v -> {
+                YoruRemote.dismiss(yoruNews);
+                if (!TextUtils.isEmpty(yoruNews.url)) {
+                    Browser.openUrl(getContext(), yoruNews.url);
+                }
+            });
+            dialogsHintCell.setText(
+                Emoji.replaceEmoji(yoruNews.title, dialogsHintCell.titleView.getPaint().getFontMetricsInt(), false),
+                Emoji.replaceEmoji(yoruNews.text, dialogsHintCell.messageView.getPaint().getFontMetricsInt(), false)
+            );
+            dialogsHintCell.setOnCloseListener(v -> YoruRemote.dismiss(yoruNews));
         } else if (folderId == 0 && communityId == 0 && getMessagesController().pendingSuggestions.contains("SETUP_PASSKEY") && BuildVars.SUPPORTS_PASSKEYS) {
             dialogsHintCellVisible = true;
             dialogsHintCell.setOnClickListener(v -> {
@@ -11314,6 +11332,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             updateVisibleRows(MessagesController.UPDATE_MASK_CHECK);
         } else if (id == NotificationCenter.filterSettingsUpdated) {
             showFiltersHint();
+        } else if (id == YoruRemote.DID_CHANGE) {
+            updateDialogsHint();
         } else if (id == NotificationCenter.newSuggestionsAvailable) {
             showNextSupportedSuggestion();
             updateDialogsHint();

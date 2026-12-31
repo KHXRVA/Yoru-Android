@@ -50,7 +50,7 @@ if (file('google-services.json').exists()) {
 def buildTimestamp = System.getenv('BUILD_TIMESTAMP') ?: '0'
 def commitId = System.getenv('COMMIT_ID')
 def verName = "${APP_VERSION_NAME}${commitId?.take(7) ? "-${commitId.take(7)}" : ''}"
-def verCode = 1
+def verCode = (System.getenv('YORU_BUILD') ?: '1').toInteger()
 
 def officialVer = APP_VERSION_NAME
 def officialCode = APP_VERSION_CODE

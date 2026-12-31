@@ -39,6 +39,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.json.JSONTokener;
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MediaDataController;
 import org.telegram.messenger.NotificationCenter;
@@ -425,7 +427,7 @@ public class PinnedReactionsActivity extends BaseFragment {
 
             this.type = type;
             this.fragment = fragment;
-            checked = getCurrentState().Bool();
+            checked = getCurrentState().isChosen();
 
             scrollView = new ScrollView(context);
             scrollView.setFillViewport(true);
@@ -443,6 +445,8 @@ public class PinnedReactionsActivity extends BaseFragment {
             enableReactionsCell.setTextAndCheck(getString(type == PAGE_CHATS ? R.string.PinnedReactions_Status_Chats : R.string.PinnedReactions_Status_Channels), false, false);
             enableReactionsCell.setColors(Theme.key_windowBackgroundCheckText, Theme.key_switchTrackBlue, Theme.key_switchTrackBlueChecked, Theme.key_switchTrackBlueThumb, Theme.key_switchTrackBlueThumbChecked);
             enableReactionsCell.setOnClickListener(v -> setCheckedEnableReactionCell(!enableReactionsCell.isChecked(), true, false));
+            String off = YoruRemote.offText(getCurrentState().remote);
+            enableReactionsCell.setEnabled(off == null, null);
             applyCardOutline(enableReactionsCell);
             contentLayout.addView(enableReactionsCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 12, 8, 12, 0));
 
@@ -450,7 +454,7 @@ public class PinnedReactionsActivity extends BaseFragment {
             infoCell.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText4));
             infoCell.setTopPadding(12);
             infoCell.setBottomPadding(16);
-            infoCell.setText(getString(type == PAGE_CHATS ? R.string.PinnedReactions_Description : R.string.PinnedReactions_Description_Channels));
+            infoCell.setText(off != null ? off : getString(type == PAGE_CHATS ? R.string.PinnedReactions_Description : R.string.PinnedReactions_Description_Channels));
             contentLayout.addView(infoCell, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
             reactionsPreview = new ReactionsContainerPreviewCell(context, getParentLayout(), null);
@@ -853,7 +857,7 @@ public class PinnedReactionsActivity extends BaseFragment {
         }
 
         public boolean hasChanges() {
-            if (checked != getCurrentState().Bool()) {
+            if (checked != getCurrentState().isChosen()) {
                 getCurrentState().setConfigBool(checked && !selectedCustomEmojisList.isEmpty());
             }
             return checkChangesInList();

@@ -63,6 +63,8 @@ import java.util.concurrent.CountDownLatch;
 import tw.nekomimi.nekogram.NekoConfig;
 import org.maplibre.android.MapLibre;
 import xyz.nextalone.nagram.NaConfig;
+import com.khxrva.yoru.remote.YoruRemote;
+import com.khxrva.yoru.remote.YoruRemoteLoader;
 import com.khxrva.yoru.sync.YoruSyncEngine;
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.plugins.PluginsConstants;
@@ -337,6 +339,7 @@ public class ApplicationLoader extends Application {
                 YoruSyncEngine.start(a);
             }
         }
+        YoruRemoteLoader.start();
         BillingController.getInstance().startConnection();
         // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first
         // frame does not wait for it.
@@ -582,7 +585,7 @@ public class ApplicationLoader extends Application {
             editor.apply();
             ConnectionsManager.getInstance(UserConfig.selectedAccount).setPushConnectionEnabled(enabled);
         }
-        if (enabled) {
+        if (enabled && !YoruRemote.isOff(YoruRemote.Feature.BACKGROUND)) {
             AndroidUtilities.runOnUIThread(() -> {
                 try {
                     Log.d("TFOSS", "Starting push service...");

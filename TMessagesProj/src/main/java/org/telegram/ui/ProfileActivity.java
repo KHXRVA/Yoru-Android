@@ -123,6 +123,10 @@ import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.khxrva.yoru.remote.YoruBadgeDrawable;
+import com.khxrva.yoru.remote.YoruRemote;
+import com.khxrva.yoru.remote.YoruRemoteConfig;
+
 import org.telegram.ui.Components.ScrimOptions;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProvider;
@@ -12637,6 +12641,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         return lockIconDrawable;
     }
 
+    private void setNameIcon(TLRPC.User user, Drawable drawable) {
+        YoruRemoteConfig.Badge badge = YoruRemote.badge(user.id);
+        nameTextView.setRightDrawable2(YoruBadgeDrawable.join(getContext(), nameTextView.getRightDrawable2(), drawable, badge));
+        nameTextView.setRightDrawable2OnClick(badge == null ? null : v -> BulletinFactory.of(this).createSimpleBulletin(YoruBadgeDrawable.icon(getContext(), badge), YoruRemote.badgeText(badge, UserObject.getUserName(user))).show());
+    }
+
     private Drawable getVerifiedCrossfadeDrawable() {
         if (verifiedCrossfadeDrawable == null) {
             verifiedDrawable = Theme.profile_verifiedDrawable.getConstantState().newDrawable().mutate();
@@ -12979,16 +12989,16 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 boolean rightIconIsPremium = false, rightIconIsStatus = false;
                 nameTextView.setRightDrawableOutside(false);
                 if (user.scam || user.fake) {
-                    nameTextView.setRightDrawable2(getScamDrawable(user.scam ? 0 : 1));
+                    setNameIcon(user, getScamDrawable(user.scam ? 0 : 1));
                     nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.ScamMessage);
                 } else if (user.verified) {
-                    nameTextView.setRightDrawable2(getVerifiedCrossfadeDrawable());
+                    setNameIcon(user, getVerifiedCrossfadeDrawable());
                     nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.AccDescrVerified);
                 } else if (getMessagesController().isDialogMuted(dialogId != 0 ? dialogId : userId, topicId)) {
-                    nameTextView.setRightDrawable2(getThemedDrawable(Theme.key_drawable_muteIconDrawable));
+                    setNameIcon(user, getThemedDrawable(Theme.key_drawable_muteIconDrawable));
                     nameTextViewRightDrawable2ContentDescription = LocaleController.getString(R.string.NotificationsMuted);
                 } else {
-                    nameTextView.setRightDrawable2(null);
+                    setNameIcon(user, null);
                     nameTextViewRightDrawable2ContentDescription = null;
                 }
                 Long localEmojiDocId = user != null && user.self ? UserObject.getEmojiStatusDocumentId(user) : null;

@@ -75,6 +75,12 @@ public class PluginsController {
         }
     }
 
+    public void shutdown(Runnable runnable) {
+        if (runnable != null) {
+            runnable.run();
+        }
+    }
+
     public void executeOnAppEvent(String eventName) {
     }
 

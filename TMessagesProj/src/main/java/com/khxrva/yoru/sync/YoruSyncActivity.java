@@ -12,6 +12,8 @@ import android.os.PersistableBundle;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
@@ -53,18 +55,20 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
             YoruSyncEngine.start(currentAccount);
         }
         getNotificationCenter().addObserver(this, YoruSyncEngine.DID_CHANGE);
+        NotificationCenter.getGlobalInstance().addObserver(this, YoruRemote.DID_CHANGE);
         return super.onFragmentCreate();
     }
 
     @Override
     public void onFragmentDestroy() {
         getNotificationCenter().removeObserver(this, YoruSyncEngine.DID_CHANGE);
+        NotificationCenter.getGlobalInstance().removeObserver(this, YoruRemote.DID_CHANGE);
         super.onFragmentDestroy();
     }
 
     @Override
     public void didReceivedNotification(int id, int account, Object... args) {
-        if (id == YoruSyncEngine.DID_CHANGE && listView != null) {
+        if ((id == YoruSyncEngine.DID_CHANGE || id == YoruRemote.DID_CHANGE) && listView != null) {
             listView.adapter.update(true);
         }
     }
@@ -81,19 +85,21 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         YoruSyncEngine.Status status = engine.getStatus();
+        String off = YoruRemote.offText(YoruRemote.Feature.SYNC);
+        boolean enabled = off == null;
         if (status.key == null) {
-            items.add(UItem.asShadow(getString(R.string.YoruSyncAbout)));
+            items.add(UItem.asShadow(enabled ? getString(R.string.YoruSyncAbout) : off));
             items.add(UItem.asHeader(getString(R.string.YoruSyncFirstDevice)));
-            items.add(UItem.asButton(BUTTON_CREATE, R.drawable.msg_channel_create, getString(R.string.YoruSyncCreate)));
+            items.add(UItem.asButton(BUTTON_CREATE, R.drawable.msg_channel_create, getString(R.string.YoruSyncCreate)).setEnabled(enabled));
             items.add(UItem.asShadow(getString(R.string.YoruSyncCreateInfo)));
             items.add(UItem.asHeader(getString(R.string.YoruSyncOtherDevice)));
-            items.add(UItem.asButton(BUTTON_SCAN, R.drawable.msg_qrcode, getString(R.string.YoruSyncScan)));
-            items.add(UItem.asButton(BUTTON_ENTER, R.drawable.msg_link, getString(R.string.YoruSyncEnter)));
+            items.add(UItem.asButton(BUTTON_SCAN, R.drawable.msg_qrcode, getString(R.string.YoruSyncScan)).setEnabled(enabled));
+            items.add(UItem.asButton(BUTTON_ENTER, R.drawable.msg_link, getString(R.string.YoruSyncEnter)).setEnabled(enabled));
             items.add(UItem.asShadow(getString(R.string.YoruSyncOtherDeviceInfo)));
             return;
         }
-        items.add(UItem.asCheck(CHECK_ON, getString(R.string.YoruSyncOn)).setChecked(status.on));
-        items.add(UItem.asShadow(statusText(status)));
+        items.add(UItem.asCheck(CHECK_ON, getString(R.string.YoruSyncOn)).setChecked(status.on).setEnabled(enabled));
+        items.add(UItem.asShadow(enabled ? statusText(status) : off));
         items.add(UItem.asHeader(getString(R.string.YoruSyncKey)));
         items.add(UItem.asButton(BUTTON_QR, R.drawable.msg_qrcode, getString(R.string.YoruSyncShowQr)));
         items.add(UItem.asButton(BUTTON_COPY, R.drawable.msg_copy, getString(R.string.YoruSyncCopy)));
@@ -107,7 +113,7 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
                 items.add(UItem.asButton(DEVICE + i, device.name, i == 0 ? getString(R.string.YoruSyncThisDevice) : LocaleController.formatDateTime(device.time, true)));
             }
             items.add(UItem.asShadow(null));
-            items.add(UItem.asButton(BUTTON_NOW, R.drawable.msg_retry, getString(R.string.YoruSyncNow)));
+            items.add(UItem.asButton(BUTTON_NOW, R.drawable.msg_retry, getString(R.string.YoruSyncNow)).setEnabled(enabled));
         }
         items.add(UItem.asButton(BUTTON_OFF, R.drawable.msg_delete, getString(R.string.YoruSyncDisconnect)).red());
         items.add(UItem.asShadow(getString(R.string.YoruSyncDisconnectInfo)));
@@ -132,6 +138,9 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (!item.enabled) {
+            return;
+        }
         switch (item.id) {
             case BUTTON_CREATE:
                 warn(this::create);

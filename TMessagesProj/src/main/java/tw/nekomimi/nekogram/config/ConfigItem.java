@@ -3,6 +3,8 @@ package tw.nekomimi.nekogram.config;
 import android.content.SharedPreferences;
 import android.util.Base64;
 
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.FileLog;
 
 import java.io.ByteArrayOutputStream;
@@ -29,10 +31,13 @@ public class ConfigItem {
     public final int type;
     public final Object defaultValue;
 
+    public final YoruRemote.Feature remote;
+
     public Object value;
 
     public ConfigItem(String key, int type, Object defaultValue) {
         this.key = key;
+        this.remote = YoruRemote.feature(key);
         this.type = type;
         this.defaultValue = defaultValue;
         this.value = defaultValue;
@@ -45,6 +50,10 @@ public class ConfigItem {
     // Read config
 
     public boolean Bool() {
+        return (boolean) value && !YoruRemote.isOff(remote);
+    }
+
+    public boolean isChosen() {
         return (boolean) value;
     }
 
@@ -85,7 +94,7 @@ public class ConfigItem {
     // Note: no type checking here
 
     public boolean toggleConfigBool() {
-        value = !this.Bool();
+        value = !this.isChosen();
         saveConfig();
         return this.Bool(); // return value after toggle
     }

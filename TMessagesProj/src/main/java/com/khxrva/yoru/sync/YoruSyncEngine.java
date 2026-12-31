@@ -13,6 +13,8 @@ import com.radolyn.ayugram.database.entities.EditedMessage;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.ChatObject;
@@ -379,6 +381,10 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         }
         if (UserConfig.getInstance(account).getClientUserId() != userId) {
             load();
+            return;
+        }
+        if (YoruRemote.isOff(YoruRemote.Feature.SYNC)) {
+            queue.postRunnable(tickRunnable, 60_000);
             return;
         }
         long clock = SystemClock.elapsedRealtime();
