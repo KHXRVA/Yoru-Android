@@ -21,6 +21,8 @@ import com.exteragram.messenger.plugins.utils.MenuContextBuilder;
 import com.exteragram.messenger.plugins.utils.NativeCrashHandler;
 import com.exteragram.messenger.plugins.utils.PluginsWatchdog;
 
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.DispatchQueue;
@@ -832,6 +834,25 @@ public class PluginsController implements PluginsHooks {
             }
             engine.setPluginEnabled(pluginId, enabled, callback);
             interestedPluginsCache.clear();
+        });
+    }
+
+    public void applyBlocks() {
+        if (!isPluginEngineSupported() || !ExteraConfig.pluginsEngine) {
+            return;
+        }
+        runOnPluginsQueue(() -> {
+            for (Plugin plugin : new ArrayList<>(plugins.values())) {
+                if (plugin.isEnabled() && plugin.isBlocked()) {
+                    PluginsEngine engine = getPluginEngine(plugin.getId());
+                    if (engine != null) {
+                        engine.setPluginEnabled(plugin.getId(), false, null);
+                        interestedPluginsCache.clear();
+                        YoruRemote.pluginBlocked(plugin.getName());
+                    }
+                }
+            }
+            notifyPluginsChanged();
         });
     }
 

@@ -36,6 +36,9 @@ import com.exteragram.messenger.plugins.ui.components.PluginFileViewer;
 import com.exteragram.messenger.plugins.utils.PyObjectUtils;
 import com.exteragram.messenger.plugins.utils.SdkSignature;
 
+import com.khxrva.yoru.remote.YoruPluginTrust;
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildConfig;
@@ -1191,6 +1194,11 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
         if (pluginInstances.containsKey(pluginId)) {
             unloadPlugin(pluginId);
         }
+        if (shouldEnable && plugin.isBlocked()) {
+            shouldEnable = false;
+            getPluginsController().preferences.edit().putBoolean(PluginsController.PREF_PLUGIN_ENABLED_KEY_PREFIX + pluginId, false).apply();
+            YoruRemote.pluginBlocked(plugin.getName());
+        }
 
         plugin.setEnabled(false);
         plugin.setError(null);
@@ -1375,6 +1383,13 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
             if (plugin == null) {
                 throw new Exception("Plugin not found: " + pluginId);
             }
+            if (enabled && plugin.isBlocked()) {
+                if (callback != null) {
+                    String text = YoruRemote.trustText(YoruPluginTrust.BLOCKED, plugin.getHash());
+                    AndroidUtilities.runOnUIThread(() -> callback.run(text));
+                }
+                return;
+            }
             if (enabled && ExteraConfig.pluginsSafeMode) {
                 plugin.setError(null);
                 plugin.setEnabled(true);
@@ -1486,6 +1501,9 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
                     throw new IOException(validation.error != null ? validation.error : "Cannot validate plugin metadata");
                 }
                 resolvedPlugin = validation.plugin;
+                if (resolvedPlugin.isBlocked()) {
+                    throw new IOException(YoruRemote.trustText(YoruPluginTrust.BLOCKED, resolvedPlugin.getHash()));
+                }
                 pluginId = resolvedPlugin.getId();
                 if (plugin != null && !pluginId.equals(plugin.getId())) {
                     throw new IOException("Plugin ID changed before installation: " + plugin.getId());
@@ -1689,6 +1707,7 @@ public class PythonPluginsEngine implements PluginsController.PluginsEngine {
             }
             Plugin plugin = new Plugin(pluginId, pluginName);
             plugin.setEngine(PluginsConstants.PYTHON);
+            plugin.setHash(YoruPluginTrust.hash(new File(filePath)));
             plugin.setAuthor(pluginMetadata.getOrDefault("author", LocaleController.getString(R.string.PluginNoAuthor)));
             plugin.setDescription(pluginMetadata.getOrDefault("description", LocaleController.getString(R.string.PluginNoDescription)));
             plugin.setIcon(pluginMetadata.get("icon"));

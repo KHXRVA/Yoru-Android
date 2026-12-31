@@ -19,6 +19,9 @@ import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
+import org.telegram.ui.ActionBar.BaseFragment;
+import org.telegram.ui.Components.BulletinFactory;
+import org.telegram.ui.LaunchActivity;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -60,6 +63,7 @@ public final class YoruRemote {
     private static volatile YoruRemoteConfig config;
     private static volatile int mask;
     private static String shown = "";
+    private static final List<String> blockedNames = new ArrayList<>();
 
     private YoruRemote() {
     }
@@ -182,6 +186,71 @@ public final class YoruRemote {
         refresh();
     }
 
+    public static YoruPluginTrust trust(String hash, String author) {
+        load();
+        YoruRemoteConfig config = YoruRemote.config;
+        if (config == null) {
+            return YoruPluginTrust.claimsYoru(author) ? YoruPluginTrust.IMPOSTOR : YoruPluginTrust.UNKNOWN;
+        }
+        return config.trust(hash, author);
+    }
+
+    public static boolean isBlocked(String hash) {
+        return trust(hash, null) == YoruPluginTrust.BLOCKED;
+    }
+
+    public static String trustTitle(YoruPluginTrust trust) {
+        switch (trust) {
+            case VERIFIED:
+                return getString(R.string.YoruPluginVerified);
+            case IMPOSTOR:
+                return getString(R.string.YoruPluginImpostor);
+            case BLOCKED:
+                return getString(R.string.YoruPluginBlocked);
+            default:
+                return getString(R.string.YoruPluginUnknown);
+        }
+    }
+
+    public static String trustAbout(YoruPluginTrust trust, String hash) {
+        YoruRemoteConfig config = YoruRemote.config;
+        switch (trust) {
+            case VERIFIED:
+                return "";
+            case IMPOSTOR:
+                return getString(R.string.YoruPluginImpostorAbout);
+            case BLOCKED:
+                return config == null ? "" : config.blockedText(hash, isRussian());
+            default:
+                return getString(R.string.YoruPluginUnknownAbout);
+        }
+    }
+
+    public static String trustText(YoruPluginTrust trust, String hash) {
+        String about = trustAbout(trust, hash);
+        return about.isEmpty() ? trustTitle(trust) : trustTitle(trust) + ": " + about;
+    }
+
+    public static void pluginBlocked(String name) {
+        AndroidUtilities.runOnUIThread(() -> {
+            blockedNames.add(name);
+            showBlocked();
+        });
+    }
+
+    private static void showBlocked() {
+        if (blockedNames.isEmpty() || ApplicationLoader.mainInterfacePaused) {
+            return;
+        }
+        BaseFragment fragment = LaunchActivity.getLastFragment();
+        if (fragment == null || fragment.getParentActivity() == null || !BulletinFactory.canShowBulletin(fragment)) {
+            return;
+        }
+        String text = LocaleController.formatString(R.string.YoruPluginBlockedNotice, TextUtils.join(", ", blockedNames));
+        blockedNames.clear();
+        BulletinFactory.of(fragment).createSimpleBulletin(R.raw.error, text).show();
+    }
+
     static List<String> bots() {
         load();
         YoruRemoteConfig config = YoruRemote.config;
@@ -217,6 +286,7 @@ public final class YoruRemote {
         preferences().edit().putInt(CERTIFICATE, answer.certificate).putString(BODY, answer.body).apply();
         if (changed) {
             config = next;
+            PluginsController.getInstance().applyBlocks();
             for (int i = 0; i < UserConfig.MAX_ACCOUNT_COUNT; i++) {
                 if (UserConfig.getInstance(i).isClientActivated()) {
                     NotificationCenter.getInstance(i).postNotificationName(NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_NAME);
@@ -229,6 +299,7 @@ public final class YoruRemote {
 
     static void refresh() {
         load();
+        showBlocked();
         int next = findMask(accounts());
         int changed = mask ^ next;
         mask = next;

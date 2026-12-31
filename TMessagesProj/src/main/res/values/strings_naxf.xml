@@ -478,4 +478,13 @@
     <string name="YoruShotClassic">Classic</string>
     <string name="YoruShotCards">Cards</string>
     <string name="YoruShotCode">Code window</string>
+    <string name="YoruPluginVerified">Verified by Yoru</string>
+    <string name="YoruPluginUnknown">Not verified by Yoru</string>
+    <string name="YoruPluginUnknownAbout">the author name comes from the plugin itself</string>
+    <string name="YoruPluginImpostor">The author is not confirmed</string>
+    <string name="YoruPluginImpostorAbout">the plugin calls itself the work of Yoru, but Yoru has not approved this file</string>
+    <string name="YoruPluginImpostorSure">The plugin calls itself the work of Yoru, but Yoru has not approved this file. Install it anyway?</string>
+    <string name="YoruPluginBlocked">Blocked by Yoru</string>
+    <string name="YoruPluginBlockedNotice">%1$s was blocked by Yoru and turned off.</string>
+    <string name="YoruPluginInstallAnyway">Install anyway</string>
 </resources>

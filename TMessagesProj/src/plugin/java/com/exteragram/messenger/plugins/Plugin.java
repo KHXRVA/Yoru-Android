@@ -1,5 +1,8 @@
 package com.exteragram.messenger.plugins;
 
+import com.khxrva.yoru.remote.YoruPluginTrust;
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.R;
 
@@ -24,6 +27,7 @@ public class Plugin {
     private String description = LocaleController.getString(R.string.PluginNoDescription);
     private String author = LocaleController.getString(R.string.PluginNoAuthor);
     private volatile boolean enabled;
+    private String hash;
 
     public Plugin(String id, String name) {
         this.id = id;
@@ -68,6 +72,22 @@ public class Plugin {
 
     public void setAuthor(String author) {
         this.author = author;
+    }
+
+    public String getHash() {
+        return hash;
+    }
+
+    public void setHash(String hash) {
+        this.hash = hash;
+    }
+
+    public YoruPluginTrust getTrust() {
+        return YoruRemote.trust(hash, author);
+    }
+
+    public boolean isBlocked() {
+        return YoruRemote.isBlocked(hash);
     }
 
     public String getName() {

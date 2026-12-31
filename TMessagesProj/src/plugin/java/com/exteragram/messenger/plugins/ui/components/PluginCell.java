@@ -28,6 +28,10 @@ import com.exteragram.messenger.plugins.PluginsController;
 import com.exteragram.messenger.utils.AppUtils;
 import com.exteragram.messenger.utils.text.LocaleUtils;
 
+import com.khxrva.yoru.remote.YoruBadgeDrawable;
+import com.khxrva.yoru.remote.YoruPluginTrust;
+import com.khxrva.yoru.remote.YoruRemote;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.LocaleController;
@@ -60,6 +64,7 @@ public class PluginCell extends FrameLayout implements NotificationCenter.Notifi
     private final BackupImageView imageView;
     private final TextView pluginNameView;
     private final TextViewEffects subtitleView;
+    private final TextView trustView;
     private final TextViewEffects descriptionView;
     private final PluginRequirementsView requirementsLayout;
     private final ImageView shareButton;
@@ -126,6 +131,13 @@ public class PluginCell extends FrameLayout implements NotificationCenter.Notifi
         checkBox.setColors(Theme.key_switchTrack, Theme.key_switchTrackChecked, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhite);
         checkBox.setFocusable(false);
         addView(checkBox, LayoutHelper.createFrameRelatively(37, 40, Gravity.TOP | Gravity.END, 0, 16, 24, 0));
+
+        trustView = new TextView(context);
+        trustView.setTextSize(1, 13);
+        trustView.setTypeface(AndroidUtilities.regular());
+        trustView.setGravity(Gravity.CENTER_VERTICAL);
+        trustView.setCompoundDrawablePadding(AndroidUtilities.dp(6));
+        content.addView(trustView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 8, 0, 0));
 
         descriptionView = new TextViewEffects(context, resourcesProvider);
         descriptionView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider));
@@ -295,6 +307,7 @@ public class PluginCell extends FrameLayout implements NotificationCenter.Notifi
         CharSequence versionPrefix = compact ? "v" : LocaleController.getString(R.string.PluginVersion) + " ";
         subtitleView.setText(new SpannableStringBuilder(versionPrefix).append(plugin.getVersion()).append(" • ").append(authorText));
 
+        bindTrust();
         if (plugin.isNotResponding()) {
             bindNotRespondingState();
         } else if (plugin.hasError()) {
@@ -315,6 +328,20 @@ public class PluginCell extends FrameLayout implements NotificationCenter.Notifi
             }
         });
         AndroidUtilities.updateViewVisibilityAnimated(settingsButton, plugin.isEnabled() && PluginsController.getInstance().hasPluginSettings(plugin.getId()), 0.5f, true, animateState);
+    }
+
+    private void bindTrust() {
+        YoruPluginTrust trust = plugin.getTrust();
+        boolean danger = trust == YoruPluginTrust.IMPOSTOR || trust == YoruPluginTrust.BLOCKED;
+        Drawable icon = null;
+        if (trust == YoruPluginTrust.VERIFIED) {
+            icon = YoruBadgeDrawable.verified(getContext());
+            icon.setBounds(0, 0, AndroidUtilities.dp(16), AndroidUtilities.dp(16));
+        }
+        trustView.setCompoundDrawablesRelative(icon, null, null, null);
+        trustView.setText(YoruRemote.trustText(trust, plugin.getHash()));
+        trustView.setTextColor(Theme.getColor(danger ? Theme.key_text_RedRegular : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
+        checkBox.setAlpha(trust == YoruPluginTrust.BLOCKED ? 0.5f : 1.0f);
     }
 
     private void bindNormalState() {
@@ -469,7 +496,7 @@ public class PluginCell extends FrameLayout implements NotificationCenter.Notifi
 
         @Override
         public boolean contentsEquals(UItem a, UItem b) {
-            return a.id == b.id && a.object == b.object && a.intValue == b.intValue;
+            return a.id == b.id && a.object == b.object && a.intValue == b.intValue && TextUtils.equals(a.text, b.text);
         }
 
         public static UItem of(Plugin plugin, PluginCellDelegate delegate) {
@@ -481,6 +508,7 @@ public class PluginCell extends FrameLayout implements NotificationCenter.Notifi
                 item.intValue = (plugin.isNotResponding() ? 1 : 0)
                         | (plugin.isEnabled() ? 2 : 0)
                         | (plugin.hasError() ? 4 : 0);
+                item.text = YoruRemote.trustText(plugin.getTrust(), plugin.getHash());
             }
             return item;
         }

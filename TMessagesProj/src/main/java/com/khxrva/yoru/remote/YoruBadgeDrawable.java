@@ -67,9 +67,17 @@ public final class YoruBadgeDrawable extends Drawable implements Drawable.Callba
                 id = R.drawable.yoru_badge_torii;
                 break;
         }
+        return seal(context, id, badge.color);
+    }
+
+    public static Drawable verified(Context context) {
+        return seal(context, R.drawable.yoru_badge_torii, 0xFFE5383B);
+    }
+
+    private static Drawable seal(Context context, int picture, int color) {
         Drawable seal = ContextCompat.getDrawable(context, R.drawable.yoru_badge_seal).mutate();
-        seal.setColorFilter(new PorterDuffColorFilter(badge.color, PorterDuff.Mode.SRC_IN));
-        return new Seal(seal, ContextCompat.getDrawable(context, id).mutate());
+        seal.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
+        return new Seal(seal, ContextCompat.getDrawable(context, picture).mutate());
     }
 
     private static final class Seal extends LayerDrawable {

@@ -1,6 +1,7 @@
 package com.khxrva.yoru.remote;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -9,6 +10,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -130,6 +134,55 @@ public class YoruRemoteTest {
         assertNull(config.offText("links", true, 5, NOBODY, 19));
         assertNull(config.offText("shots", true, 99, NOBODY, 19));
         assertEquals("fix", config.offText("shots", false, 99, OWNER, 19));
+    }
+
+    @Test
+    public void checksPlugins() throws Exception {
+        String good = "a".repeat(64);
+        String bad = "b".repeat(64);
+        String both = "c".repeat(64);
+        String other = "d".repeat(64);
+        JSONObject plugins = new JSONObject()
+                .put("ok", new JSONArray().put(good).put(both).put(5).put("short").put("E".repeat(64)))
+                .put("bad", new JSONArray().put("text").put(new JSONObject().put("ru", "р")).put(new JSONObject().put("h", bad).put("ru", "вирус").put("en", "virus")).put(new JSONObject().put("h", both).put("ru", "только")));
+        YoruRemoteConfig config = YoruRemoteConfig.parse(body().put("plugins", plugins).toString());
+        assertEquals(YoruPluginTrust.VERIFIED, config.trust(good, "Yoru"));
+        assertEquals(YoruPluginTrust.BLOCKED, config.trust(bad, "Yoru"));
+        assertEquals(YoruPluginTrust.BLOCKED, config.trust(both, ""));
+        assertEquals(YoruPluginTrust.IMPOSTOR, config.trust(other, "@YoruGram"));
+        assertEquals(YoruPluginTrust.UNKNOWN, config.trust(other, "somebody"));
+        assertEquals(YoruPluginTrust.UNKNOWN, config.trust("E".repeat(64), null));
+        assertEquals(YoruPluginTrust.UNKNOWN, config.trust(null, null));
+        assertEquals("вирус", config.blockedText(bad, true));
+        assertEquals("virus", config.blockedText(bad, false));
+        assertEquals("только", config.blockedText(both, false));
+        assertEquals("", config.blockedText(other, true));
+        for (Object broken : new Object[]{"text", 5, new JSONArray(), new JSONObject().put("ok", 1).put("bad", "x"), JSONObject.NULL}) {
+            assertEquals(YoruPluginTrust.UNKNOWN, YoruRemoteConfig.parse(body().put("plugins", broken).toString()).trust(good, null));
+        }
+        assertEquals(YoruPluginTrust.UNKNOWN, YoruRemoteConfig.parse(body().toString()).trust(good, null));
+    }
+
+    @Test
+    public void findsImpostors() {
+        for (String author : new String[]{"Yoru", " yoru! ", "Y0RU", "\u0443\u043E\u0433u", "\uFF39\uFF4F\uFF52\uFF55", "@YoruGram", "by Yoru_Help_bot", "@shxdw", "\u0455\u04BB\u0445d\u051D"}) {
+            assertTrue(author, YoruPluginTrust.claimsYoru(author));
+        }
+        for (String author : new String[]{null, "", "Yorumi", "my yoru", "@exteraDev", "\u0419\u043E\u0440\u0443"}) {
+            assertFalse(author, YoruPluginTrust.claimsYoru(author));
+        }
+    }
+
+    @Test
+    public void hashesFiles() throws Exception {
+        File file = File.createTempFile("yoru", ".plugin");
+        try {
+            assertEquals("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", YoruPluginTrust.hash(file));
+            Files.write(file.toPath(), "abc".getBytes(StandardCharsets.UTF_8));
+            assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", YoruPluginTrust.hash(file));
+        } finally {
+            Files.delete(file.toPath());
+        }
     }
 
     @Test

@@ -81,6 +81,9 @@ public class PluginsController {
         }
     }
 
+    public void applyBlocks() {
+    }
+
     public void executeOnAppEvent(String eventName) {
     }
 

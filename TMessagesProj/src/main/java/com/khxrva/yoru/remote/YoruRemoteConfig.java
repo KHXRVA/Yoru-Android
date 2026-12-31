@@ -75,6 +75,8 @@ public final class YoruRemoteConfig {
     final String support;
     final List<String> bots = new ArrayList<>();
     final Map<Long, Badge> badges = new HashMap<>();
+    private final Set<String> approvedPlugins = new HashSet<>();
+    private final Map<String, String[]> blockedPlugins = new HashMap<>();
     private final List<Notice> notices = new ArrayList<>();
     private final List<Off> switches = new ArrayList<>();
     private int versionBuild;
@@ -145,6 +147,45 @@ public final class YoruRemoteConfig {
             versionEn = version.getString("en");
             versionOnly = only(version);
         }
+        JSONObject plugins = object.optJSONObject("plugins");
+        if (plugins != null) {
+            readPlugins(plugins);
+        }
+    }
+
+    private void readPlugins(JSONObject plugins) {
+        JSONArray list = plugins.optJSONArray("ok");
+        for (int i = 0; list != null && i < list.length(); i++) {
+            if (isHash(list.opt(i))) {
+                approvedPlugins.add((String) list.opt(i));
+            }
+        }
+        list = plugins.optJSONArray("bad");
+        for (int i = 0; list != null && i < list.length(); i++) {
+            JSONObject item = list.optJSONObject(i);
+            if (item != null && isHash(item.opt("h"))) {
+                blockedPlugins.put((String) item.opt("h"), new String[]{item.optString("ru"), item.optString("en")});
+            }
+        }
+    }
+
+    private static boolean isHash(Object value) {
+        return value instanceof String && ((String) value).matches("[0-9a-f]{64}");
+    }
+
+    YoruPluginTrust trust(String hash, String author) {
+        if (blockedPlugins.containsKey(hash)) {
+            return YoruPluginTrust.BLOCKED;
+        }
+        if (approvedPlugins.contains(hash)) {
+            return YoruPluginTrust.VERIFIED;
+        }
+        return YoruPluginTrust.claimsYoru(author) ? YoruPluginTrust.IMPOSTOR : YoruPluginTrust.UNKNOWN;
+    }
+
+    String blockedText(String hash, boolean russian) {
+        String[] text = blockedPlugins.get(hash);
+        return text == null ? "" : text[russian || text[1].isEmpty() ? 0 : 1];
     }
 
     static YoruRemoteConfig parse(String text) {

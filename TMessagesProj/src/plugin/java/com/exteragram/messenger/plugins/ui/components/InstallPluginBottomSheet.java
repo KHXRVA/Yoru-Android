@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.os.Build;
-import android.text.Layout;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
 import android.text.style.StrikethroughSpan;
@@ -27,6 +26,10 @@ import com.exteragram.messenger.plugins.PluginsController;
 import com.exteragram.messenger.plugins.PythonPluginsEngine;
 import com.exteragram.messenger.plugins.ui.PluginSettingsTranslation;
 import com.exteragram.messenger.utils.text.LocaleUtils;
+
+import com.khxrva.yoru.remote.YoruBadgeDrawable;
+import com.khxrva.yoru.remote.YoruPluginTrust;
+import com.khxrva.yoru.remote.YoruRemote;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.LocaleController;
@@ -52,7 +55,6 @@ import org.telegram.ui.Components.ScaleStateListAnimator;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Stories.recorder.ButtonWithCounterView;
-import org.telegram.ui.Stories.recorder.HintView2;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -80,9 +82,10 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
     private final PluginSettingsTranslation.Listener translationListener = this::onTranslationChanged;
     private UniversalAdapter adapter;
     private boolean startingTranslation;
-    private HintView2 currentHint;
     private String displayedDescription;
     private boolean enableAfterInstallation;
+    private final YoruPluginTrust trust;
+    private boolean impostorAccepted;
 
     @NonNull
     @Override
@@ -200,30 +203,39 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
         subtitleView.setText(subtitle);
         content.addView(subtitleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 21, 4, 21, 0));
 
-        final LinearLayout sourceBadge = new LinearLayout(activity);
-        sourceBadge.setOrientation(LinearLayout.HORIZONTAL);
-        sourceBadge.setGravity(Gravity.CENTER);
-        final int sourceColor = Theme.getColor(params.trusted ? Theme.key_windowBackgroundWhiteGreenText : Theme.key_text_RedRegular, resourcesProvider);
-        sourceBadge.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(20), AndroidUtilities.multiplyAlphaComponent(sourceColor, 26f / 255f)));
-        sourceBadge.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(6), AndroidUtilities.dp(16), AndroidUtilities.dp(6));
-        ScaleStateListAnimator.apply(sourceBadge, 0.05f, 1.5f);
-        ImageView sourceIcon = new ImageView(activity);
-        sourceIcon.setImageResource(params.trusted ? R.drawable.msg2_policy : R.drawable.filled_unknown);
-        sourceIcon.setColorFilter(sourceColor);
-        sourceBadge.addView(sourceIcon, LayoutHelper.createLinear(14, 14, Gravity.CENTER_VERTICAL, 0, 0, 6, 0));
-        TextView sourceText = new TextView(activity);
-        sourceText.setTextColor(sourceColor);
-        sourceText.setTypeface(AndroidUtilities.regular());
-        sourceText.setTextSize(1, 13);
-        sourceText.setText(LocaleController.getString(params.trusted ? R.string.PluginSourceTrusted : R.string.PluginSourceUnknown));
-        sourceBadge.addView(sourceText, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
-        sourceBadge.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showSourceHint(sourceBadge, params.trusted);
-            }
-        });
-        content.addView(sourceBadge, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 12, 0, 0));
+        trust = validationResult.plugin.getTrust();
+        final boolean danger = trust == YoruPluginTrust.IMPOSTOR || trust == YoruPluginTrust.BLOCKED;
+        final int trustColor = Theme.getColor(danger ? Theme.key_text_RedRegular : trust == YoruPluginTrust.VERIFIED ? Theme.key_windowBackgroundWhiteBlackText : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider);
+        final LinearLayout trustBadge = new LinearLayout(activity);
+        trustBadge.setOrientation(LinearLayout.HORIZONTAL);
+        trustBadge.setGravity(Gravity.CENTER);
+        trustBadge.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(20), AndroidUtilities.multiplyAlphaComponent(trustColor, 26f / 255f)));
+        trustBadge.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(6), AndroidUtilities.dp(16), AndroidUtilities.dp(6));
+        ImageView trustIcon = new ImageView(activity);
+        if (trust == YoruPluginTrust.VERIFIED) {
+            trustIcon.setImageDrawable(YoruBadgeDrawable.verified(activity));
+        } else {
+            trustIcon.setImageResource(R.drawable.filled_unknown);
+            trustIcon.setColorFilter(trustColor);
+        }
+        trustBadge.addView(trustIcon, LayoutHelper.createLinear(16, 16, Gravity.CENTER_VERTICAL, 0, 0, 6, 0));
+        TextView trustText = new TextView(activity);
+        trustText.setTextColor(trustColor);
+        trustText.setTypeface(AndroidUtilities.regular());
+        trustText.setTextSize(1, 13);
+        trustText.setText(YoruRemote.trustTitle(trust));
+        trustBadge.addView(trustText, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
+        content.addView(trustBadge, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 12, 0, 0));
+        String trustAbout = YoruRemote.trustAbout(trust, validationResult.plugin.getHash());
+        if (!trustAbout.isEmpty()) {
+            TextView trustAboutView = new TextView(activity);
+            trustAboutView.setGravity(Gravity.CENTER_HORIZONTAL);
+            trustAboutView.setTextColor(trustColor);
+            trustAboutView.setTypeface(AndroidUtilities.regular());
+            trustAboutView.setTextSize(1, 13);
+            trustAboutView.setText(trustAbout);
+            content.addView(trustAboutView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 32, 6, 32, 0));
+        }
         rows.add(root);
 
         descriptionView = new TextViewEffects(activity, resourcesProvider);
@@ -259,13 +271,35 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
                 return !installButton.isLoading();
             }
         });
-        installButton.setText(LocaleController.getString(updating ? R.string.UpdatePlugin : R.string.InstallPlugin), false);
+        installButton.setText(LocaleController.getString(trust == YoruPluginTrust.BLOCKED ? R.string.Close : trust == YoruPluginTrust.IMPOSTOR ? R.string.YoruPluginInstallAnyway : updating ? R.string.UpdatePlugin : R.string.InstallPlugin), false);
         installButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (installButton.isLoading()) {
                     return;
                 }
+                if (trust == YoruPluginTrust.BLOCKED) {
+                    dismiss();
+                    return;
+                }
+                if (trust == YoruPluginTrust.IMPOSTOR && !impostorAccepted) {
+                    AlertDialog sureDialog = new AlertDialog.Builder(activity, resourcesProvider)
+                            .setTitle(YoruRemote.trustTitle(trust))
+                            .setMessage(LocaleController.getString(R.string.YoruPluginImpostorSure))
+                            .setPositiveButton(LocaleController.getString(R.string.YoruPluginInstallAnyway), (dialog, which) -> {
+                                impostorAccepted = true;
+                                v.performClick();
+                            })
+                            .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
+                            .create();
+                    sureDialog.show();
+                    TextView sureButton = (TextView) sureDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+                    if (sureButton != null) {
+                        sureButton.setTextColor(getThemedColor(Theme.key_text_RedBold));
+                    }
+                    return;
+                }
+                impostorAccepted = false;
                 PluginsController.PluginsEngine engine = PluginsController.engines.get(PluginsConstants.PYTHON);
                 if (!(engine instanceof PythonPluginsEngine)) {
                     return;
@@ -370,7 +404,7 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
         });
         footer.addView(installButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 0, 12, 12, 12, 12));
 
-        if (!validationResult.plugin.isEnabled() && !ExteraConfig.pluginsSafeMode) {
+        if (trust != YoruPluginTrust.BLOCKED && !validationResult.plugin.isEnabled() && !ExteraConfig.pluginsSafeMode) {
             final CheckBox2 checkBox = new CheckBox2(activity, 21, resourcesProvider);
             checkBox.setColor(Theme.key_radioBackgroundChecked, Theme.key_checkboxDisabled, Theme.key_checkboxCheck);
             checkBox.setDrawUnchecked(true);
@@ -455,18 +489,6 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
         updateTranslationActions();
         adapter.update(false);
         layoutManager.scrollToPositionWithOffset(0, 0);
-
-        if (ExteraConfig.preferences != null && !ExteraConfig.preferences.getBoolean(params.trusted ? "trusted_source_hint" : "unknown_source_hint", false)) {
-            AndroidUtilities.runOnUIThread(new Runnable() {
-                @Override
-                public void run() {
-                    if (!isDismissed() && sourceBadge.isAttachedToWindow() && sourceBadge.isShown()) {
-                        sourceBadge.performClick();
-                        ExteraConfig.editor.putBoolean(params.trusted ? "trusted_source_hint" : "unknown_source_hint", true).apply();
-                    }
-                }
-            }, 600L);
-        }
     }
 
     @Override
@@ -585,46 +607,6 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
         expandedTranslateItem.setContentDescription(label);
     }
 
-    private void showSourceHint(final View anchor, boolean trusted) {
-        if (container == null || getContext() == null) {
-            return;
-        }
-        if (currentHint != null) {
-            currentHint.hide();
-            currentHint = null;
-        }
-        CharSequence text = AndroidUtilities.replaceTags(LocaleController.getString(trusted ? R.string.PluginSourceTrustedInfo : R.string.PluginSourceUnknownInfo));
-        final HintView2 hintView = new HintView2(getContext(), 3)
-                .setMultilineText(true)
-                .setBgColor(Theme.getColor(Theme.key_undo_background, resourcesProvider))
-                .setTextColor(Theme.getColor(Theme.key_undo_infoColor, resourcesProvider))
-                .setText(text)
-                .setTextAlign(Layout.Alignment.ALIGN_CENTER)
-                .allowBlur(true)
-                .setRounding(12.0f)
-                .setRoundingWithCornerEffect(false);
-        hintView.setMaxWidthPx(HintView2.cutInFancyHalf(text, hintView.getTextPaint()));
-        container.addView(hintView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 100, Gravity.TOP | Gravity.FILL_HORIZONTAL, 32, 0, 32, 0));
-        currentHint = hintView;
-        container.post(new Runnable() {
-            @Override
-            public void run() {
-                int[] anchorPosition = new int[2];
-                anchor.getLocationInWindow(anchorPosition);
-                int[] containerPosition = new int[2];
-                container.getLocationInWindow(containerPosition);
-                anchorPosition[0] -= containerPosition[0];
-                anchorPosition[1] -= containerPosition[1];
-                final float anchorCenterX = anchorPosition[0] + anchor.getMeasuredWidth() / 2.0f;
-                final float hintCenterX = hintView.getLeft() + hintView.getMeasuredWidth() / 2.0f;
-                hintView.setTranslationY(anchorPosition[1] - hintView.getMeasuredHeight() - AndroidUtilities.dp(6));
-                hintView.setJointPx(0.5f, anchorCenterX - hintCenterX);
-                hintView.setDuration(5500L);
-                hintView.show();
-            }
-        });
-    }
-
     private void showSuccessBulletin(final BaseFragment fragment, final Plugin plugin, final boolean updating) {
         final BulletinFactory bulletinFactory = BulletinFactory.of(fragment);
         final CharSequence text = LocaleController.formatString(updating ? R.string.PluginUpdated : R.string.PluginInstalled, plugin.getName());
@@ -674,19 +656,6 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
     @Override
     public void onDismissAnimationStart() {
         translation.removeListener(translationListener);
-        hideSourceHint();
-    }
-
-    @Override
-    protected void onSwipeStarts() {
-        hideSourceHint();
-    }
-
-    private void hideSourceHint() {
-        if (currentHint != null) {
-            currentHint.hide();
-            currentHint = null;
-        }
     }
 
     public static class PluginInstallParams {
