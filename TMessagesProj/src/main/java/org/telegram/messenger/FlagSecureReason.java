@@ -1,5 +1,6 @@
 package org.telegram.messenger;
 
+import com.khxrva.yoru.YoruStreamerMode;
 import android.view.Window;
 import android.view.WindowManager;
 
@@ -74,7 +75,7 @@ public class FlagSecureReason {
     }
 
     public static boolean isSecuredNow(Window window) {
-        return false/*currentSecureReasons != null && currentSecureReasons.get(window) != null*/;
+        return YoruStreamerMode.isOn()/*currentSecureReasons != null && currentSecureReasons.get(window) != null*/;
     }
 
     public interface FlagSecureCondition {

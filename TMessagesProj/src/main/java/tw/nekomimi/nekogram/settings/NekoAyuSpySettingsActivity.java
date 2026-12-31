@@ -2,6 +2,8 @@ package tw.nekomimi.nekogram.settings;
 
 import static org.telegram.messenger.LocaleController.getString;
 
+import tw.nekomimi.nekogram.config.cell.ConfigCellSelectBox;
+import com.khxrva.yoru.YoruDeletedMedia;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
@@ -110,6 +112,21 @@ public class NekoAyuSpySettingsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell saveDeletedMessageInBotChatRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getSaveDeletedMessageForBot()));
     private final AbstractConfigCell dividerAttachmentsSection = cellGroup.appendCell(new ConfigCellDivider());
     private final AbstractConfigCell saveAttachmentsRow = cellGroup.appendCell(new ConfigCellCustom("SaveAttachmentsRow", CellGroup.ITEM_TYPE_TEXT_CHECK, true, R.string.MessageSavingSaveMedia));
+    private final AbstractConfigCell saveDeletedPhotosRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getSaveDeletedPhotos()));
+    private final AbstractConfigCell saveDeletedVideosRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getSaveDeletedVideos()));
+    private final AbstractConfigCell saveDeletedVoicesRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getSaveDeletedVoices()));
+    private final AbstractConfigCell saveDeletedRoundsRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getSaveDeletedRounds()));
+    private final AbstractConfigCell saveDeletedGifsRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getSaveDeletedGifs()));
+    private final AbstractConfigCell saveDeletedStickersRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getSaveDeletedStickers()));
+    private final AbstractConfigCell saveDeletedFilesRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getSaveDeletedFiles()));
+    private final AbstractConfigCell keepDeletedMediaRow = cellGroup.appendCell(new ConfigCellSelectBox(null, NaConfig.INSTANCE.getKeepDeletedMedia(), new String[]{
+            getString(R.string.KeepDeletedMediaForever),
+            getString(R.string.KeepDeletedMediaWeek),
+            getString(R.string.KeepDeletedMediaMonth),
+            getString(R.string.KeepDeletedMediaThreeMonths),
+            getString(R.string.KeepDeletedMediaHalfYear),
+            getString(R.string.KeepDeletedMediaYear),
+    }, null));
     private final AbstractConfigCell attachmentFolderRow = cellGroup.appendCell(new ConfigCellCustom("AttachmentFolderRow", CellGroup.ITEM_TYPE_TEXT_SETTINGS_CELL, true, R.string.AttachmentFolder));
     private final AbstractConfigCell dividerAttachmentLimit = cellGroup.appendCell(new ConfigCellDivider());
     private final AbstractConfigCell attachmentLimitHeaderRow = cellGroup.appendCell(new ConfigCellCustom("AttachmentFolderSizeLimitHeader", CellGroup.ITEM_TYPE_HEADER, false));
@@ -117,6 +134,7 @@ public class NekoAyuSpySettingsActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell attachmentLimitInfoRow = cellGroup.appendCell(new ConfigCellCustom("AttachmentFolderSizeLimitInfo", CellGroup.ITEM_TYPE_TEXT, false));
     private final AbstractConfigCell exportDatabaseRow = cellGroup.appendCell(new ConfigCellCustom("ExportDatabaseRow", CellGroup.ITEM_TYPE_TEXT_CHECK_ICON, true, R.string.ExportMessageDatabase));
     private final AbstractConfigCell importDatabaseRow = cellGroup.appendCell(new ConfigCellCustom("ImportDatabaseRow", CellGroup.ITEM_TYPE_TEXT_CHECK_ICON, true, R.string.ImportMessageDatabase));
+    private final AbstractConfigCell clearDeletedChannelsRow = cellGroup.appendCell(new ConfigCellCustom("ClearDeletedInChannels", CellGroup.ITEM_TYPE_TEXT_SETTINGS_CELL, true, R.string.ClearDeletedInChannels));
     private final AbstractConfigCell dividerStats = cellGroup.appendCell(new ConfigCellDivider());
     private final AbstractConfigCell headerStats = cellGroup.appendCell(new ConfigCellHeader(getString(R.string.AyuStatsHeader)));
     private final AbstractConfigCell statsDeletedMessagesRow = cellGroup.appendCell(new ConfigCellCustom("AyuStatsDeletedMessages", CellGroup.ITEM_TYPE_TEXT_SETTINGS_CELL, true));
@@ -208,6 +226,10 @@ public class NekoAyuSpySettingsActivity extends BaseNekoXSettingsActivity {
             } else if (NaConfig.INSTANCE.getMessageSavingSaveMedia().Bool()) {
                 showBottomSheet();
             }
+            return;
+        }
+        if (position == cellGroup.rows.indexOf(clearDeletedChannelsRow)) {
+            YoruDeletedMedia.confirmClearChannels(this);
             return;
         }
         if (position == cellGroup.rows.indexOf(attachmentFolderRow)) {
@@ -1065,6 +1087,8 @@ public class NekoAyuSpySettingsActivity extends BaseNekoXSettingsActivity {
                         true,
                         true
                 );
+            } else if (row == clearDeletedChannelsRow) {
+                ((TextSettingsCell) holder.itemView).setText(getString(R.string.ClearDeletedInChannels), true);
             } else if (row == attachmentFolderRow) {
                 TextSettingsCell textSettingsCell = (TextSettingsCell) holder.itemView;
                 textSettingsCell.setCanDisable(true);

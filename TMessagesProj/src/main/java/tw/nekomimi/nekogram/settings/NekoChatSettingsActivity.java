@@ -2,6 +2,7 @@ package tw.nekomimi.nekogram.settings;
 
 import static org.telegram.messenger.LocaleController.getString;
 
+import com.khxrva.yoru.YoruRoundSize;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
@@ -151,6 +152,15 @@ public class NekoChatSettingsActivity extends BaseNekoXSettingsActivity implemen
 
     private final AbstractConfigCell headerMessages = cellGroup.appendCell(new ConfigCellHeader(getString(R.string.MessagesChartTitle)));
     private final AbstractConfigCell messagePreviewRow = cellGroup.appendCell(new ConfigCellCustom("MessagePreview", ConfigCellCustom.CUSTOM_ITEM_MessagePreview, false));
+    private final AbstractConfigCell fullFilenamesRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getFullFilenames()));
+    private final AbstractConfigCell roundVideoSizeRow = cellGroup.appendCell(new ConfigCellSelectBox(null, NaConfig.INSTANCE.getRoundVideoSize(), YoruRoundSize.titles(), null));
+    private final AbstractConfigCell voiceQualityRow = cellGroup.appendCell(new ConfigCellSelectBox(null, NaConfig.INSTANCE.getVoiceQuality(), new String[]{
+            getString(R.string.VoiceQualityNormal),
+            getString(R.string.VoiceQualityHigh),
+            getString(R.string.VoiceQualityBest),
+    }, null));
+    private final AbstractConfigCell hideReplyOnForwardRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getHideReplyOnForward(), getString(R.string.HideReplyOnForwardInfo)));
+    private final AbstractConfigCell showMessageShotRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getShowMessageShot()));
     private final AbstractConfigCell showTimeHintRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getShowTimeHint()));
     private final AbstractConfigCell messageColoredBackgroundRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getMessageColoredBackground(), null));
     private final AbstractConfigCell removeMessageTailRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getRemoveMessageTail()));
@@ -521,6 +531,8 @@ public class NekoChatSettingsActivity extends BaseNekoXSettingsActivity implemen
     private final AbstractConfigCell repeatConfirmRow = cellGroup.appendCell(new ConfigCellTextCheck(NekoConfig.repeatConfirm));
     private final AbstractConfigCell disableClickCommandToSendRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getDisableClickCommandToSend()));
     private final AbstractConfigCell confirmAVRow = cellGroup.appendCell(new ConfigCellTextCheck(NekoConfig.confirmAVMessage));
+    private final AbstractConfigCell confirmStickerRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getConfirmSticker()));
+    private final AbstractConfigCell confirmGifRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getConfirmGif()));
     private final AbstractConfigCell confirmAllLinksRow = cellGroup.appendCell(new ConfigCellTextCheck(NaConfig.INSTANCE.getConfirmAllLinks(), getString(R.string.ConfirmAllLinksDescription)));
     private final AbstractConfigCell dividerConfirmation = cellGroup.appendCell(new ConfigCellDivider());
 
@@ -655,7 +667,9 @@ public class NekoChatSettingsActivity extends BaseNekoXSettingsActivity implemen
 
         // Cells: Set OnSettingChanged Callbacks
         cellGroup.callBackSettingsChanged = (key, newValue) -> {
-            if (key.equals(NekoConfig.disableProximityEvents.getKey())) {
+            if (key.equals(NaConfig.INSTANCE.getRoundVideoSize().getKey())) {
+                YoruRoundSize.changed(getParentActivity());
+            } else if (key.equals(NekoConfig.disableProximityEvents.getKey())) {
                 MediaController.getInstance().recreateProximityWakeLock();
             } else if (key.equals(NekoConfig.showSeconds.getKey())
                     || key.equals("WidePosts_check")

@@ -11,6 +11,7 @@ package org.telegram.ui;
 import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.LocaleController.getString;
 
+import com.khxrva.yoru.YoruStreamerMode;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
@@ -1983,6 +1984,7 @@ public class ContentPreviewViewer {
                 FileLog.e(e);
             }
             WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
+            YoruStreamerMode.apply(windowLayoutParams);
             wm.addView(windowView, windowLayoutParams);
 
 

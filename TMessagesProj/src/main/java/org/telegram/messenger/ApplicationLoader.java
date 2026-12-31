@@ -63,6 +63,7 @@ import java.util.concurrent.CountDownLatch;
 import tw.nekomimi.nekogram.NekoConfig;
 import org.maplibre.android.MapLibre;
 import xyz.nextalone.nagram.NaConfig;
+import com.khxrva.yoru.sync.YoruSyncEngine;
 import com.exteragram.messenger.ExteraConfig;
 import com.exteragram.messenger.plugins.PluginsConstants;
 import com.exteragram.messenger.plugins.PluginsController;
@@ -332,6 +333,9 @@ public class ApplicationLoader extends Application {
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
             ContactsController.getInstance(a).checkAppAccount();
             DownloadController.getInstance(a);
+            if (UserConfig.getInstance(a).isClientActivated()) {
+                YoruSyncEngine.start(a);
+            }
         }
         BillingController.getInstance().startConnection();
         // HTML widgets: the isolated engine's process up front, after the app's own start, so that a widget's first

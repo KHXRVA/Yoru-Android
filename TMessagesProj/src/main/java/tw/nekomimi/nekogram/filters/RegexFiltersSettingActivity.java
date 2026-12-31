@@ -95,6 +95,7 @@ public class RegexFiltersSettingActivity extends BaseNekoXSettingsActivity {
     private final AbstractConfigCell regexFiltersEnabledRow = new ConfigCellTextCheck(NaConfig.INSTANCE.getRegexFiltersEnabled(), null, getString(R.string.RegexFiltersEnabled));
     private final AbstractConfigCell regexFiltersEnableInChatsRow = new ConfigCellTextCheck(NaConfig.INSTANCE.getRegexFiltersEnableInChats(), null, getString(R.string.RegexFiltersEnableInChats));
     private final AbstractConfigCell ignoreBlockedRow = new ConfigCellTextCheck(NekoConfig.ignoreBlocked, null, getString(R.string.IgnoreBlocked));
+    private final AbstractConfigCell hideJoinMessagesRow = new ConfigCellTextCheck(NaConfig.INSTANCE.getHideJoinMessages());
     private final AbstractConfigCell filtersOptionDividerRow = new ConfigCellDivider();
     private final AbstractConfigCell regexFiltersMaskMessagesRow = new ConfigCellCustom("RegexFiltersMaskMessagesShort", CellGroup.ITEM_TYPE_TEXT_CHECK, true);
     private final AbstractConfigCell regexFiltersMaskMessagesInfoRow = new ConfigCellCustom("RegexFiltersMaskMessagesAbout", CellGroup.ITEM_TYPE_TEXT, false);
@@ -121,6 +122,7 @@ public class RegexFiltersSettingActivity extends BaseNekoXSettingsActivity {
         addCell(regexFiltersEnabledRow);
         addCell(regexFiltersEnableInChatsRow);
         addCell(ignoreBlockedRow);
+        addCell(hideJoinMessagesRow);
         addCell(filtersOptionDividerRow);
         addCell(regexFiltersMaskMessagesRow);
         addCell(regexFiltersMaskMessagesInfoRow);
@@ -351,7 +353,7 @@ public class RegexFiltersSettingActivity extends BaseNekoXSettingsActivity {
                         .setType(MultipartBody.FORM)
                         .addFormDataPart("content", json)
                         .addFormDataPart("syntax", "json")
-                        .addFormDataPart("title", "NagramXF Filters")
+                        .addFormDataPart("title", "Yoru Filters")
                         .build())
                 .build();
         HttpClient.INSTANCE.getInstance().newCall(request).enqueue(new Callback() {

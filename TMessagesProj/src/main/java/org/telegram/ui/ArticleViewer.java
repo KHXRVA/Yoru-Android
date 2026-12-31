@@ -17,6 +17,7 @@ import static org.telegram.messenger.MessageObject.POSITION_FLAG_LEFT;
 import static org.telegram.messenger.MessageObject.POSITION_FLAG_RIGHT;
 import static org.telegram.messenger.MessageObject.POSITION_FLAG_TOP;
 
+import com.khxrva.yoru.YoruStreamerMode;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -5775,6 +5776,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                 //windowLayoutParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN;
                 windowView.setFocusable(false);
                 containerView.setFocusable(false);
+                YoruStreamerMode.apply(windowLayoutParams);
                 wm.addView(windowView, windowLayoutParams);
             } catch (Exception e) {
                 FileLog.e(e);

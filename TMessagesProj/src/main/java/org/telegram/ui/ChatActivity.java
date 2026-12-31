@@ -9,6 +9,9 @@
 
 package org.telegram.ui;
 
+import com.khxrva.yoru.YoruReactions;
+import com.khxrva.yoru.YoruChatLog;
+import com.khxrva.yoru.YoruMessageShot;
 import com.exteragram.messenger.utils.chats.SwipeAction;
 import com.exteragram.messenger.utils.chats.SwipeActionsHelper;
 import org.telegram.utils.wallpaper.drawable.MotionBackgroundDrawable;
@@ -540,6 +543,9 @@ public class ChatActivity extends BaseFragment implements
     private final static int nkbtn_bookmarks_manager = 2040;
     private final static int nkbtn_report = 2041;
     private final static int nkbtn_ai_chat = 2042;
+    private final static int nkbtn_messageShot = 2110;
+    private final static int nkbtn_chatLog = 2111;
+    private final static int nkbtn_removeReactions = 2112;
     private final static int nkbtn_clearDeleted = 2100;
     private final static int nkbtn_viewDeleted = 2101;
 
@@ -5496,6 +5502,9 @@ public class ChatActivity extends BaseFragment implements
                 headerItem.lazilyAddColoredGap();
                 createAyuGramMenuItem();
                 headerItem.lazilyAddColoredGap();
+            }
+            if (!isTopic && currentEncryptedChat == null && chatMode == 0) {
+                headerItem.lazilyAddSubItem(nkbtn_removeReactions, R.drawable.msg_reactions2, getString(R.string.YoruRemoveReactions));
             }
             if (!isTopic) {
                 if (NaConfig.INSTANCE.getChatMenuItemDeleteOwnMessages().Bool() && (ChatObject.isMegagroup(currentChat) || currentChat != null && !ChatObject.isChannel(currentChat))) {
@@ -12176,6 +12185,10 @@ public class ChatActivity extends BaseFragment implements
         }
         actionModeOtherItem.addSubItem(nkbtn_hide, R.drawable.msg_disable, LocaleController.getString(R.string.Hide));
         actionModeOtherItem.addSubItem(nkbtn_report, R.drawable.msg_report, LocaleController.getString(R.string.ReportChat));
+        if (NaConfig.INSTANCE.getShowMessageShot().Bool()) {
+            actionModeOtherItem.addSubItem(nkbtn_messageShot, R.drawable.msg_gallery, LocaleController.getString(R.string.YoruShot));
+        }
+        actionModeOtherItem.addSubItem(nkbtn_chatLog, R.drawable.msg_log, LocaleController.getString(R.string.YoruCopyChatLog));
         actionModeOtherItem.addSubItem(nkbtn_detail,R.drawable.msg_info,LocaleController.getString(R.string.MessageDetails));
 
         actionMode.setItemVisibility(nkactionbarbtn_reply, ChatObject.canSendMessages(currentChat) && (selectedMessagesIds[0].size() + selectedMessagesIds[1].size() == 1) && NaConfig.INSTANCE.getActionBarButtonReply().Bool() ? View.VISIBLE : View.GONE);
@@ -42975,7 +42988,7 @@ public class ChatActivity extends BaseFragment implements
                 // return messages.get(position - messagesStartRow).contentType;
                 // Message filter start
                 var msg = messages.get(position - messagesStartRow);
-                if (msg == null || msg.messageOwner != null && msg.messageOwner.hide) {
+                if (msg == null || msg.messageOwner != null && msg.messageOwner.hide || AyuFilter.isHiddenJoinMessage(msg)) {
                     return -1000;
                 }
                 msg.skipAyuFiltering = !hideFilteredMessages;
@@ -43008,7 +43021,7 @@ public class ChatActivity extends BaseFragment implements
                     for (int i = scanIndex; i >= 0; i--) {
                         var m = messages.get(i);
                         if (m == null) continue;
-                        if (m.messageOwner != null && m.messageOwner.hide) {
+                        if (m.messageOwner != null && m.messageOwner.hide || AyuFilter.isHiddenJoinMessage(m)) {
                             continue;
                         }
                         if (hideFilteredMessages) {
@@ -50034,6 +50047,20 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
             if (hideTitleItem != null) hideTitleItem.setVisibility(android.view.View.GONE);
+        } else if (id == nkbtn_messageShot) {
+            ArrayList<MessageObject> shot = getSelectedMessages();
+            clearSelectionMode();
+            YoruMessageShot.show(this, shot, currentChat != null && !ChatObject.isChannelAndNotMegaGroup(currentChat));
+        } else if (id == nkbtn_chatLog) {
+            String log = YoruChatLog.build(currentAccount, getSelectedMessages());
+            if (!log.isEmpty()) {
+                AndroidUtilities.addToClipboard(log);
+                createUndoView();
+                undoView.showWithAction(0, UndoView.ACTION_TEXT_COPIED, null);
+            }
+            clearSelectionMode();
+        } else if (id == nkbtn_removeReactions) {
+            YoruReactions.confirm(this, dialog_id);
         } else if (id == nkbtn_detail) {
             ArrayList<MessageObject> messageObjects = getSelectedMessages();
             if (!messageObjects.isEmpty()) {
@@ -50248,6 +50275,16 @@ public class ChatActivity extends BaseFragment implements
             case nkbtn_transcriptionRetry:
                 TranscribeButton.retryOrTranslateVoiceTranscription(selectedObject, true, null);
                 break;
+            case nkbtn_messageShot: {
+                ArrayList<MessageObject> shot = new ArrayList<>();
+                if (selectedObjectGroup != null && !selectedObjectGroup.messages.isEmpty()) {
+                    shot.addAll(selectedObjectGroup.messages);
+                } else {
+                    shot.add(selectedObject);
+                }
+                YoruMessageShot.show(this, shot, currentChat != null && !ChatObject.isChannelAndNotMegaGroup(currentChat));
+                break;
+            }
             case nkbtn_detail: {
                 presentFragment(new MessageDetailsActivity(selectedObject, selectedObjectGroup));
                 break;
@@ -53114,6 +53151,11 @@ public class ChatActivity extends BaseFragment implements
                     }
                 }
             }
+        }
+        if (NaConfig.INSTANCE.getShowMessageShot().Bool() && message != null && message.contentType == 0 && !message.isSponsored()) {
+            items.add(LocaleController.getString(R.string.YoruShot));
+            options.add(nkbtn_messageShot);
+            icons.add(R.drawable.msg_gallery);
         }
         if (NekoConfig.showMessageDetails.Bool()) {
             items.add(LocaleController.getString(R.string.MessageDetails));

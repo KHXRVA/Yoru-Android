@@ -11692,14 +11692,15 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             if (name.length() == 0) {
                 name = getString("AttachDocument", R.string.AttachDocument);
             }
+            final int nameLines = NaConfig.INSTANCE.getFullFilenames().Bool() ? 20 : 2;
             if (widePostFile) {
                 docTitleLayout = StaticLayout.Builder.obtain(name, 0, name.length(), Theme.chat_docNamePaint, maxWidth)
                         .setIncludePad(false)
-                        .setMaxLines(2)
+                        .setMaxLines(nameLines)
                         .setEllipsize(TextUtils.TruncateAt.END)
                         .build();
             } else {
-                docTitleLayout = StaticLayoutEx.createStaticLayout(name, Theme.chat_docNamePaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false, TextUtils.TruncateAt.MIDDLE, maxWidth, 2, false);
+                docTitleLayout = StaticLayoutEx.createStaticLayout(name, Theme.chat_docNamePaint, maxWidth, Layout.Alignment.ALIGN_NORMAL, 1.0f, 0.0f, false, TextUtils.TruncateAt.MIDDLE, maxWidth, nameLines, false);
             }
             docTitleOffsetX = Integer.MIN_VALUE;
             int width;

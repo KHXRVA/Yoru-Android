@@ -11,6 +11,7 @@ package org.telegram.messenger;
 import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 
+import com.khxrva.yoru.YoruRoundSize;
 import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -2918,11 +2919,11 @@ public class AndroidUtilities {
             }
             if (roundMessageSize == 0) {
                 if (AndroidUtilities.isTablet()) {
-                    roundMessageSize = (int) (getMinTabletSide() * 0.6f);
+                    roundMessageSize = (int) (getMinTabletSide() * YoruRoundSize.scale());
                     roundPlayingMessageSize = (int) (getMinTabletSide() - dp(28));
                     roundSidePlayingMessageSize = (int) (getMinTabletSide() - dp(28 + 64));
                 } else {
-                    roundMessageSize = (int) (Math.min(displaySize.x, displaySize.y) * 0.6f);
+                    roundMessageSize = (int) (Math.min(displaySize.x, displaySize.y) * YoruRoundSize.scale());
                     roundPlayingMessageSize = (int) (Math.min(displaySize.x, displaySize.y) - dp(28));
                     roundSidePlayingMessageSize = (int) (Math.min(displaySize.x - dp(64), displaySize.y) - dp(28));
                 }
@@ -3803,7 +3804,7 @@ public class AndroidUtilities {
         }
         File storageDir = null;
         if (Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {
-            storageDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Nagram");
+            storageDir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Yoru");
             if (!storageDir.mkdirs()) {
                 if (!storageDir.exists()) {
                     if (BuildVars.LOGS_ENABLED) {

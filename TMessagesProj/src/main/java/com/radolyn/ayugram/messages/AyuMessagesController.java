@@ -9,9 +9,11 @@
 
 package com.radolyn.ayugram.messages;
 
+import com.khxrva.yoru.YoruDeletedMedia;
 import android.os.Environment;
 import android.text.TextUtils;
 
+import com.khxrva.yoru.sync.YoruSyncEngine;
 import com.radolyn.ayugram.AyuConstants;
 import com.radolyn.ayugram.AyuUtils;
 import com.radolyn.ayugram.database.AyuData;
@@ -293,6 +295,7 @@ public class AyuMessagesController {
     public static synchronized long trimAttachmentsFolderToLimit(File keepFile) {
         try {
             initializeAttachmentsFolder();
+            YoruDeletedMedia.removeOld(attachmentsPath, keepFile);
             long limit = getConfiguredAttachmentSizeLimit();
             if (limit == Long.MAX_VALUE) {
                 return 0L;
@@ -411,6 +414,7 @@ public class AyuMessagesController {
                     return null;
                 }
         );
+        YoruSyncEngine.edited(prefs.getAccountId(), oldMessage, revision);
 
         if (NaConfig.INSTANCE.getSaveLocalLastSeen().Bool() && newMessage.from_id != null) {
             long fromUserId = MessageObject.getPeerId(newMessage.from_id);
@@ -719,6 +723,7 @@ public class AyuMessagesController {
         }
 
         updateLastMessageCache(prefs, msg);
+        YoruSyncEngine.deleted(prefs.getAccountId(), msg, deletedMessage);
         return true;
     }
 
@@ -1008,6 +1013,16 @@ public class AyuMessagesController {
      * @param account   发起操作的账号；不能用全局选中账号，多窗口 / 非当前账号会清错
      * @param topicId   0 表示整个会话；非 0 时只清该话题
      */
+    public List<Long> getDialogsWithDeleted(long userId) {
+        java.util.LinkedHashSet<Long> result = new java.util.LinkedHashSet<>();
+        for (DeletedMessageFull item : deletedMessageDao().getLastMessages(userId)) {
+            if (item != null && item.message != null) {
+                result.add(item.message.dialogId);
+            }
+        }
+        return new ArrayList<>(result);
+    }
+
     public void deleteCurrent(int account, long dialogId, long mergeDialogId, long topicId, Runnable callback) {
         long currentUserId = UserConfig.getInstance(account).clientUserId;
         List<DeletedMessageFull> messages = new ArrayList<>(deletedMessageDao().getMessagesByDialogTopic(currentUserId, dialogId, topicId));

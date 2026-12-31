@@ -19,6 +19,7 @@ import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.tgnet.TLRPC;
 
+import com.khxrva.yoru.sync.YoruSyncEngine;
 import com.radolyn.ayugram.AyuSaveExclusions;
 
 import me.vkryl.core.BitwiseUtils;
@@ -129,7 +130,7 @@ public class AyuSavePreferences {
     }
 
     public static boolean saveDeletedMessageFor(int accountId, long dialogId, long userId) {
-        if (!NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
+        if (!NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool() || YoruSyncEngine.isChannel(accountId, dialogId)) {
             return false;
         }
         // 会话规则（显式包含/排除、按类别、整体白名单）先决定是否保存。
@@ -155,7 +156,7 @@ public class AyuSavePreferences {
 
     /** 编辑历史沿用同一套会话排除规则，只是开关换成「保存编辑历史」。 */
     public static boolean saveEditedMessageFor(int accountId, long dialogId, long userId) {
-        if (!NaConfig.INSTANCE.getEnableSaveEditsHistory().Bool()) {
+        if (!NaConfig.INSTANCE.getEnableSaveEditsHistory().Bool() || YoruSyncEngine.isChannel(accountId, dialogId)) {
             return false;
         }
         return AyuSaveExclusions.isSavingAllowedFor(accountId, dialogId, userId);

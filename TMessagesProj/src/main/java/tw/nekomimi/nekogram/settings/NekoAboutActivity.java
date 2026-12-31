@@ -111,7 +111,7 @@ public class NekoAboutActivity extends BaseNekoSettingsActivity {
         } else if (position == channelTipsRow) {
             Browser.openUrl(getParentActivity(), "https://t.me/shxdw");
         } else if (position == sourceCodeRow) {
-            Browser.openUrl(getParentActivity(), "https://github.com/KHXRVA/Yoru");
+            Browser.openUrl(getParentActivity(), "https://github.com/KHXRVA/Yoru-Android");
         } else if (position == datacenterStatusRow) {
             presentFragment(new DatacenterActivity(0));
         }

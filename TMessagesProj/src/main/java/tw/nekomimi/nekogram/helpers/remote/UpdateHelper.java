@@ -2,6 +2,8 @@ package tw.nekomimi.nekogram.helpers.remote;
 
 import android.os.Build;
 
+import com.khxrva.yoru.YoruUpdates;
+
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.telegram.messenger.BuildConfig;
@@ -214,8 +216,11 @@ public class UpdateHelper extends BaseRemoteHelper {
     }
 
     public void checkNewVersionAvailable(Delegate delegate, boolean updateAlways) {
-        this.updateAlways = updateAlways;
-        load(delegate);
+        if (NaConfig.INSTANCE.getAutoUpdateChannel().Int() == UPDATE_OFF && !updateAlways) {
+            delegate.onTLResponse(null, null);
+            return;
+        }
+        YoruUpdates.check(NaConfig.INSTANCE.getAutoUpdateChannel().Int() == UPDATE_CHANNEL_BETA, delegate::onTLResponse);
     }
 
     private static final class InstanceHolder {

@@ -10,6 +10,7 @@ package org.telegram.ui.ActionBar;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
+import com.khxrva.yoru.YoruStreamerMode;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -389,6 +390,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
     @Override
     public void show() {
         if (!AndroidUtilities.isSafeToShow(getContext())) return;
+        YoruStreamerMode.apply(getWindow());
         dismissed = false;
         super.show();
         startEnterAnimation();

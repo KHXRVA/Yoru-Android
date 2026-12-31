@@ -8,6 +8,7 @@
 
 package org.telegram.ui;
 
+import com.khxrva.yoru.YoruStreamerMode;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -67,6 +68,7 @@ public class BubbleActivity extends BasePermissionsActivity implements INavigati
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setTheme(R.style.Theme_TMessages);
         getWindow().setBackgroundDrawable(new ActivityWindowEmptyBackgroundDrawable());
+        YoruStreamerMode.apply(getWindow());
         if (!SharedConfig.passcodeHash.isEmpty() && !SharedConfig.allowScreenCapture) {
             try {
                 getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);

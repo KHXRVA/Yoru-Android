@@ -505,6 +505,16 @@ public class AyuFilter {
         syncMaskedSpoilerRevealState(msg, null);
     }
 
+    public static boolean isHiddenJoinMessage(MessageObject msg) {
+        if (msg == null || msg.messageOwner == null || msg.getDialogId() >= 0 || !NaConfig.INSTANCE.getHideJoinMessages().Bool()) {
+            return false;
+        }
+        TLRPC.MessageAction action = msg.messageOwner.action;
+        return action instanceof TLRPC.TL_messageActionChatAddUser
+                || action instanceof TLRPC.TL_messageActionChatJoinedByLink
+                || action instanceof TLRPC.TL_messageActionChatJoinedByRequest;
+    }
+
     public static boolean isIgnoredBlockedMessage(MessageObject msg) {
         if (msg == null || msg.isOutOwner() || msg.isOut() || !NekoConfig.ignoreBlocked.Bool()) {
             return false;

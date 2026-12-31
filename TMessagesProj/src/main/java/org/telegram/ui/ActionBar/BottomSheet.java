@@ -10,6 +10,7 @@ package org.telegram.ui.ActionBar;
 
 import static org.telegram.messenger.AndroidUtilities.dp;
 
+import com.khxrva.yoru.YoruStreamerMode;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -1774,6 +1775,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
         if (attachedFragment != null) {
             onCreateInternal();
         } else {
+            YoruStreamerMode.apply(getWindow());
             super.show();
         }
         setShowing(true);

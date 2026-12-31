@@ -17,6 +17,7 @@ import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.messenger.LocaleController.getString;
 import static org.telegram.ui.LaunchActivity.getLastFragment;
 
+import com.khxrva.yoru.YoruConfirm;
 import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -18597,7 +18598,7 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                             }
                         };
                         if (!showConfirmAlert(runnable)) {
-                            runnable.run();
+                            YoruConfirm.gif(parentActivity, resourcesProvider, runnable);
                         }
                     });
                 }
@@ -19035,7 +19036,7 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                     MediaDataController.getInstance(currentAccount).addRecentSticker(MediaDataController.TYPE_IMAGE, parent, sticker, (int) (System.currentTimeMillis() / 1000), false);
                 };
                 if (!showConfirmAlert(runnable)) {
-                    runnable.run();
+                    YoruConfirm.sticker(parentActivity, resourcesProvider, runnable);
                 }
             });
         }

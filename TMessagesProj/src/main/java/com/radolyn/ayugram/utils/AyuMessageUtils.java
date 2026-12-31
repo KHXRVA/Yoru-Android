@@ -1,5 +1,6 @@
 package com.radolyn.ayugram.utils;
 
+import com.khxrva.yoru.YoruDeletedMedia;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -1225,7 +1226,7 @@ public abstract class AyuMessageUtils {
     }
 
     private static boolean shouldSaveMedia(AyuSavePreferences prefs) {
-        if (NaConfig.INSTANCE.getMessageSavingSaveMedia().Bool() && prefs.getMessage().media != null) {
+        if (NaConfig.INSTANCE.getMessageSavingSaveMedia().Bool() && prefs.getMessage().media != null && YoruDeletedMedia.isKindAllowed(prefs.getMessage())) {
             if (DialogObject.isUserDialog(prefs.getDialogId())) {
                 return NaConfig.INSTANCE.getSaveMediaInPrivateChats().Bool();
             }

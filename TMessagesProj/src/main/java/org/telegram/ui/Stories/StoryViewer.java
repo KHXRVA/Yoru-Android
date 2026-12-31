@@ -6,6 +6,7 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import static org.telegram.messenger.AndroidUtilities.isContextSafe;
 import static org.telegram.messenger.AndroidUtilities.lerp;
 
+import com.khxrva.yoru.YoruStreamerMode;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
@@ -1780,6 +1781,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
             containerView.setFocusable(false);
             containerView.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
             AndroidUtilities.setPreferredMaxRefreshRate(windowManager, windowView, windowLayoutParams);
+            YoruStreamerMode.apply(windowLayoutParams);
             windowManager.addView(windowView, windowLayoutParams);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

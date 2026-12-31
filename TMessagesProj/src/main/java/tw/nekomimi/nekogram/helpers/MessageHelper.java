@@ -1030,7 +1030,7 @@ public class MessageHelper extends BaseController {
         if (message == null) {
             return false;
         }
-        if (!AyuFilter.shouldHideFilteredMessages() && !AyuFilter.shouldHideIgnoredBlockedMessages()) {
+        if (!AyuFilter.shouldHideFilteredMessages() && !AyuFilter.shouldHideIgnoredBlockedMessages() && !NaConfig.INSTANCE.getHideJoinMessages().Bool()) {
             return false;
         }
         return isBlockedOrFiltered(new MessageObject(currentAccount, message, false, false));
@@ -1038,7 +1038,7 @@ public class MessageHelper extends BaseController {
 
     public boolean isBlockedOrFiltered(MessageObject msgObj) {
         boolean blocked = AyuFilter.shouldHideIgnoredBlockedMessages() && AyuFilter.isIgnoredBlockedMessage(msgObj);
-        return blocked || AyuFilter.shouldHideFilteredMessage(msgObj, null);
+        return blocked || AyuFilter.isHiddenJoinMessage(msgObj) || AyuFilter.shouldHideFilteredMessage(msgObj, null);
     }
 
     public static void copyVideoFrameToClipboard(File videoFile, long positionMs, View bulletinContainer, Theme.ResourcesProvider resourcesProvider, Runnable fallbackAction) {

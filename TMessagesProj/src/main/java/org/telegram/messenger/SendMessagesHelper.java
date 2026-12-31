@@ -8,6 +8,7 @@
 
 package org.telegram.messenger;
 
+import com.khxrva.yoru.YoruForward;
 import android.annotation.SuppressLint;
 import android.content.ClipDescription;
 import android.content.Context;
@@ -2316,7 +2317,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             });
             return 0;
         }
-        if (hasFullAyuForwardMessages(messages)) {
+        if (hasFullAyuForwardMessages(messages) || forwardFromMyName && YoruForward.hidesReplies(messages)) {
             AyuForward handler = new AyuForward(currentAccount, replyToTopMsg, 0, null, 0, monoForumPeerId, suggestionParams);
             handler.forwardMessages(messages, peer, false, hideCaption, notify, scheduleDate, payStars, shouldContinue -> {
                 if (!shouldContinue) {

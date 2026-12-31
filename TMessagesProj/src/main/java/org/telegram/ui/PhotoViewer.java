@@ -13,6 +13,7 @@ import static org.telegram.messenger.AndroidUtilities.dpf2;
 import static org.telegram.messenger.AndroidUtilities.lerp;
 import static org.telegram.messenger.LocaleController.getString;
 
+import com.khxrva.yoru.YoruStreamerMode;
 import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -9947,6 +9948,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             isVisible = true;
             isVisibleOrAnimating = true;
             WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
+            YoruStreamerMode.apply(windowLayoutParams);
             wm.addView(windowView, windowLayoutParams);
             onShowView();
             if (currentPlaceObject != null && !currentPlaceObject.keepImageReceiverVisible) {
@@ -18157,6 +18159,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             windowLayoutParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE | WindowManager.LayoutParams.SOFT_INPUT_IS_FORWARD_NAVIGATION;
             windowView.setFocusable(false);
             containerView.setFocusable(false);
+            YoruStreamerMode.apply(windowLayoutParams);
             wm.addView(windowView, windowLayoutParams);
             onShowView();
 
@@ -24616,6 +24619,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             try {
                 if (windowView != null && windowView.getParent() == null) {
                     WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
+                    YoruStreamerMode.apply(windowLayoutParams);
                     wm.addView(windowView, windowLayoutParams);
                 }
             } catch (Exception e) {
@@ -24664,6 +24668,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                     try {
                         if (windowView != null && windowView.getParent() == null) {
                             WindowManager wm = (WindowManager) parentActivity.getSystemService(Context.WINDOW_SERVICE);
+                            YoruStreamerMode.apply(windowLayoutParams);
                             wm.addView(windowView, windowLayoutParams);
                         }
                     } catch (Exception e) {

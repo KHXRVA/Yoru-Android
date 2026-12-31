@@ -741,6 +741,108 @@ object NaConfig {
             ConfigItem.configTypeBool,
             false
         )
+    val hideJoinMessages =
+        addConfig(
+            "HideJoinMessages",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val fullFilenames =
+        addConfig(
+            "FullFilenames",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val saveDeletedPhotos =
+        addConfig(
+            "SaveDeletedPhotos",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val saveDeletedVideos =
+        addConfig(
+            "SaveDeletedVideos",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val saveDeletedVoices =
+        addConfig(
+            "SaveDeletedVoices",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val saveDeletedRounds =
+        addConfig(
+            "SaveDeletedRounds",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val saveDeletedGifs =
+        addConfig(
+            "SaveDeletedGifs",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val saveDeletedStickers =
+        addConfig(
+            "SaveDeletedStickers",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val saveDeletedFiles =
+        addConfig(
+            "SaveDeletedFiles",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val streamerMode =
+        addConfig(
+            "StreamerMode",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val confirmSticker =
+        addConfig(
+            "ConfirmSticker",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val confirmGif =
+        addConfig(
+            "ConfirmGif",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val hideReplyOnForward =
+        addConfig(
+            "HideReplyOnForward",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val showMessageShot =
+        addConfig(
+            "ShowMessageShot",
+            ConfigItem.configTypeBool,
+            true
+        )
+    val roundVideoSize =
+        addConfig(
+            "RoundVideoSize",
+            ConfigItem.configTypeInt,
+            2
+        )
+    val voiceQuality =
+        addConfig(
+            "VoiceQuality",
+            ConfigItem.configTypeInt,
+            0
+        )
+    val keepDeletedMedia =
+        addConfig(
+            "KeepDeletedMedia",
+            ConfigItem.configTypeInt,
+            0
+        )
     val regexFiltersHideOnlyMatched =
         addConfig(
             "RegexFiltersHideOnlyMatched",
@@ -1756,7 +1858,7 @@ object NaConfig {
         addConfig(
             "AutoUpdateChannel",
             ConfigItem.configTypeInt,
-            0 // 0: off; 1: release; 2: beta
+            1 // 0: off; 1: release; 2: beta
         )
     val sendLockedCustomEmojiAsSticker =
         addConfig(
