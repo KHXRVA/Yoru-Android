@@ -9,6 +9,7 @@ import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -63,12 +64,23 @@ public final class YoruBadgeDrawable extends Drawable implements Drawable.Callba
                 id = R.drawable.yoru_badge_crown;
                 break;
             default:
-                id = R.drawable.yoru_mark;
+                id = R.drawable.yoru_badge_torii;
                 break;
         }
-        Drawable result = ContextCompat.getDrawable(context, id).mutate();
-        result.setColorFilter(new PorterDuffColorFilter(badge.color, PorterDuff.Mode.SRC_IN));
-        return result;
+        Drawable seal = ContextCompat.getDrawable(context, R.drawable.yoru_badge_seal).mutate();
+        seal.setColorFilter(new PorterDuffColorFilter(badge.color, PorterDuff.Mode.SRC_IN));
+        return new Seal(seal, ContextCompat.getDrawable(context, id).mutate());
+    }
+
+    private static final class Seal extends LayerDrawable {
+
+        Seal(Drawable seal, Drawable picture) {
+            super(new Drawable[]{seal, picture});
+        }
+
+        @Override
+        public void setColorFilter(@Nullable ColorFilter colorFilter) {
+        }
     }
 
     @Override
