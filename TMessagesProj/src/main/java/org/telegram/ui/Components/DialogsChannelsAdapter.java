@@ -107,7 +107,7 @@ public class DialogsChannelsAdapter extends UniversalAdapter {
                 for (TLGen_Chat chat : chats) {
                     items.add(UItem.asProfileCell(chat));
                 }
-            } else {
+            } else if (!MessagesController.isSimilarHidden(0)) {
                 items.add(UItem.asFlicker(FlickerLoadingView.GRAY_SECTION));
                 items.add(UItem.asFlicker(FlickerLoadingView.PROFILE_SEARCH_CELL));
                 items.add(UItem.asFlicker(FlickerLoadingView.PROFILE_SEARCH_CELL));

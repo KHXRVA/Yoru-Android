@@ -1121,6 +1121,18 @@ object NaConfig {
             ConfigItem.configTypeBool,
             false
         )
+    val hideMoneySection =
+        addConfig(
+            "HideMoneySection",
+            ConfigItem.configTypeBool,
+            false
+        )
+    val hideSimilarChannels =
+        addConfig(
+            "HideSimilarChannels",
+            ConfigItem.configTypeBool,
+            false
+        )
     val hideHelpSection =
         addConfig(
             "HideHelpSection",

@@ -125,6 +125,8 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 
+import tw.nekomimi.nekogram.filters.AyuFilter;
+
 public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate, NotificationCenter.NotificationCenterDelegate, WindowAnimatedInsetsProvider.Listener {
 
     private GlassSourceColor saveInterestsBlurSource;
@@ -210,6 +212,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
     private static class FeedState {
         final ArrayList<Object> items = new ArrayList<>();
         final HashSet<String> messageKeys = new HashSet<>();
+        final HashSet<String> filteredAlbums = new HashSet<>();
         // Album row message -> all album messages sorted by id.
         final IdentityHashMap<MessageObject, ArrayList<MessageObject>> albums = new IdentityHashMap<>();
         // A post's read key (`readKey`: an album by its grouped id) -> the first answer's recommendation and the item's rank
@@ -342,7 +345,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
             for (MessageObject messageObject : messages) {
                 TLRPC.Message message = messageObject.messageOwner;
                 if (message == null || message.id <= 0 || message instanceof TLRPC.TL_messageService) continue;
-                if (addMessage(state, message, 0)) {
+                int size = state.items.size();
+                if (addMessage(state, message, 0) && state.items.size() >= size) {
                     added++;
                     if (hadItems && state.readPosition == null) {
                         state.unseenNewPosts.add(readKey(message));
@@ -964,6 +968,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         searchRunnable = null;
         state.items.clear();
         state.messageKeys.clear();
+        state.filteredAlbums.clear();
         state.albums.clear();
         state.recs.clear();
         cancelStalePrefetches(SEARCH);
@@ -1209,6 +1214,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         FeedState state = feeds[page];
         state.items.clear();
         state.messageKeys.clear();
+        state.filteredAlbums.clear();
         state.albums.clear();
         state.recs.clear();
         state.postIds.clear();
@@ -1326,11 +1332,32 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
         String key = MessageObject.getDialogId(message) + ":" + message.id;
         if (!state.messageKeys.add(key)) return false;
         MessageObject messageObject = new MessageObject(currentAccount, message, false, false);
+        if (isFilteredOut(state, messageObject)) return true;
         if (state == feeds[SEARCH]) messageObject.setQuery(searchQuery);
         FeedTelemetry.keepLowest(state.postIds, readKey(message), message.id);
         if (message.grouped_id != 0 && addToAlbum(state, messageObject)) return true;
         if (index < 0) state.items.add(messageObject);
         else state.items.add(index, messageObject);
+        return true;
+    }
+
+    private static boolean isFilteredOut(FeedState state, MessageObject message) {
+        String album = message.messageOwner.grouped_id == 0 ? null : message.getDialogId() + ":" + message.messageOwner.grouped_id;
+        if (album != null && state.filteredAlbums.contains(album)) {
+            return true;
+        }
+        if (!AyuFilter.shouldHideFilteredMessage(message, null) && !(AyuFilter.shouldHideIgnoredBlockedMessages() && AyuFilter.isIgnoredBlockedMessage(message))) {
+            return false;
+        }
+        if (album != null) {
+            state.filteredAlbums.add(album);
+            for (int i = state.items.size() - 1; i >= 0; i--) {
+                if (state.items.get(i) instanceof MessageObject main && main.getDialogId() == message.getDialogId() && main.messageOwner.grouped_id == message.messageOwner.grouped_id) {
+                    state.albums.remove(main);
+                    state.items.remove(i);
+                }
+            }
+        }
         return true;
     }
 

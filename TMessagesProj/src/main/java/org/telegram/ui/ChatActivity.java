@@ -53675,7 +53675,7 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
         }
-        if (NaConfig.INSTANCE.getShowMessageShot().Bool() && message != null && message.contentType == 0 && !message.isSponsored()) {
+        if (NaConfig.INSTANCE.getShowMessageShot().Bool() && message != null && message.contentType == ChatItemType.MESSAGE && !message.isSponsored()) {
             items.add(LocaleController.getString(R.string.YoruShot));
             options.add(nkbtn_messageShot);
             icons.add(R.drawable.msg_gallery);

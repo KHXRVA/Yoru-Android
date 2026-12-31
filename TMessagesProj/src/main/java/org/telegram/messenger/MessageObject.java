@@ -6977,7 +6977,7 @@ public class MessageObject {
         } else if (channelJoined) {
             contentType = ChatItemType.MESSAGE;
             type = TYPE_JOINED_CHANNEL;
-            channelJoinedExpanded = MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("c" + getDialogId() + "_rec", true);
+            channelJoinedExpanded = MessagesController.getInstance(currentAccount).getMainSettings().getBoolean("c" + getDialogId() + "_rec", true) && !MessagesController.isSimilarHidden(getDialogId());
         } else if (messageOwner instanceof TLRPC.TL_message || messageOwner instanceof TLRPC.TL_messageForwarded_old2) {
             if (getMedia(messageOwner) instanceof TLRPC.TL_messageMediaUnsupported) {
                 contentType = ChatItemType.UNSUPPORTED;
@@ -13732,6 +13732,9 @@ public class MessageObject {
     }
 
     public void expandChannelRecommendations(boolean expand) {
+        if (expand && MessagesController.isSimilarHidden(getDialogId())) {
+            return;
+        }
         MessagesController.getInstance(currentAccount).getMainSettings().edit()
                 .putBoolean("c" + getDialogId() + "_rec", channelJoinedExpanded = expand)
                 .apply();

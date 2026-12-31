@@ -853,7 +853,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(UItem.asShadow(null));
 
         final boolean walletAbove = getConnectionsManager().getCurrentTime() - 1791538462 < 4 * 7 * 24 * 60 * 60;
-        if (walletAbove && getMessagesController().config.walletAvailable.get()) {
+        final boolean showWallet = getMessagesController().config.walletAvailable.get() && !NaConfig.INSTANCE.getHideMoneySection().Bool();
+        if (walletAbove && showWallet) {
             final long balance = GramWalletStaking.getInstance(currentAccount).getTotalBalance();
             items.add(SettingCell.Factory.of(25, 0, 0, Theme.isCurrentThemeDark() ? R.drawable.settings_wallet_dark : R.drawable.settings_wallet, TextCell.applyNewSpanTimed(getString(R.string.WalletAttachMoney), 1790679020), null, balance > 0 ? GramWallet.formatGramsBalance(balance, false) : null));
             items.add(UItem.asShadow(null));
@@ -874,7 +875,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         boolean hidePremium = NaConfig.INSTANCE.getHidePremiumSection().Bool();
         boolean hideHelp = NaConfig.INSTANCE.getHideHelpSection().Bool();
-        boolean showWalletBelow = !walletAbove && getMessagesController().config.walletAvailable.get();
+        boolean showWalletBelow = !walletAbove && showWallet;
         if (!(hidePremium && hideHelp) || showWalletBelow) {
             items.add(UItem.asShadow(null));
         }

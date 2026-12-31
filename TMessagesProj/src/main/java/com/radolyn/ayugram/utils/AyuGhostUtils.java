@@ -350,6 +350,8 @@ public class AyuGhostUtils {
             return getDialogId(obj.channel);
         } else if (object instanceof TLMethod_messages_getMessagesViews obj) {
             return getDialogId(obj.peer);
+        } else if (object instanceof TLMethod_messages_reportReadMetrics obj) {
+            return getDialogId(obj.peer);
         }
         return null;
     }
@@ -360,6 +362,8 @@ public class AyuGhostUtils {
             // The view counter casts the response to messages.messageViews, so the fake reply has
             // to match that type; empty vectors make the caller skip every message.
             fakeRes = new TLGen_messages_MessageViews();
+        } else if (isActivityReport(object)) {
+            fakeRes = object instanceof TLMethod_feed_readFeed ? null : new TLEnumObject<>(TLGen_Bool.boolTrue);
         } else if (object instanceof TLMethod_channels_readMessageContents
                 || object instanceof TLMethod_channels_readHistory
                 || object instanceof TLMethod_messages_readEncryptedHistory
@@ -412,7 +416,15 @@ public class AyuGhostUtils {
                 object instanceof TLMethod_channels_readHistory ||
                 object instanceof TLMethod_messages_readSavedHistory ||
                 object instanceof TLMethod_messages_markDialogUnread ||
+                isActivityReport(object) ||
                 object instanceof TLMethod_messages_getMessagesViews obj && obj.increment;
+    }
+
+    private static boolean isActivityReport(TLObject object) {
+        return object instanceof TLMethod_messages_reportReadMetrics ||
+                object instanceof TLMethod_messages_reportFeedEvents ||
+                object instanceof TLMethod_messages_reportMusicListen ||
+                object instanceof TLMethod_feed_readFeed;
     }
 
     private static boolean isReadStoriesRequest(TLObject object) {

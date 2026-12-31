@@ -37,6 +37,7 @@ import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.BottomSheet;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Cells.Messages.ChatItemType;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Cells.TextCheckCell;
 import org.telegram.ui.Components.BulletinFactory;
@@ -92,7 +93,7 @@ public final class YoruMessageShot extends BottomSheet {
         this.fragment = fragment;
         this.messages = new ArrayList<>();
         for (MessageObject message : messages) {
-            if (message == null || message.messageOwner == null || message.contentType != 0) {
+            if (message == null || message.messageOwner == null || message.contentType != ChatItemType.MESSAGE) {
                 continue;
             }
             MessageObject copy = new MessageObject(currentAccount, message.messageOwner, true, true);

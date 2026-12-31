@@ -485,4 +485,8 @@
     <string name="YoruPluginImpostorAbout">only plugins approved by Yoru may use this name, and this file is not approved</string>
     <string name="YoruPluginBlocked">Blocked by Yoru</string>
     <string name="YoruPluginBlockedNotice">%1$s was blocked by Yoru and turned off.</string>
+    <string name="HideMoneySection">Hide Money in Settings</string>
+    <string name="HideSimilarChannels">Hide similar channels</string>
+    <string name="YoruDetailsPlatform">Platform</string>
+    <string name="YoruDetailsLocation">Location</string>
 </resources>

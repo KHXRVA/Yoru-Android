@@ -39,6 +39,8 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 
+import com.khxrva.yoru.YoruMediaInfo;
+
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildConfig;
 import org.telegram.messenger.ChatObject;
@@ -54,6 +56,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.TranslateController;
 import org.telegram.messenger.Utilities;
+import org.telegram.messenger.browser.Browser;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tlgen.*;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -129,6 +132,9 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
     private int fileSizeRow;
     private int fileMimeTypeRow;
     private int mediaRow;
+    private int platformRow;
+    private int locationRow;
+    private YoruMediaInfo mediaInfo;
     private int dcRow;
     private int languageRow;
     private int buttonsRow;
@@ -153,6 +159,7 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
         var media = MessageObject.getMedia(messageObject.messageOwner);
         if (media != null) {
             filePath = MessageHelper.getPathToMessage(messageObject);
+            loadMediaInfo(media);
             var photo = media.webpage != null ? media.webpage.photo : media.photo;
             if (photo != null) {
                 dc = photo.dc_id;
@@ -194,6 +201,38 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
                 }
             }
         }
+    }
+
+    private void loadMediaInfo(TLRPC.MessageMedia media) {
+        boolean photo = media.photo != null;
+        if (TextUtils.isEmpty(filePath) || media.webpage != null || !photo && media.document == null) {
+            return;
+        }
+        File file = new File(filePath);
+        boolean image = photo || media.document.mime_type != null && media.document.mime_type.startsWith("image/");
+        Utilities.globalQueue.postRunnable(() -> {
+            YoruMediaInfo info = null;
+            try {
+                if (image) {
+                    info = YoruMediaInfo.photo(file);
+                } else if (messageObject.isVoice()) {
+                    info = YoruMediaInfo.voice(file);
+                } else if (messageObject.isRoundVideo()) {
+                    info = YoruMediaInfo.roundVideo(file);
+                }
+            } catch (Exception e) {
+                FileLog.e(e);
+            }
+            YoruMediaInfo result = info;
+            if (result != null) {
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (!fragmentDestroyed) {
+                        mediaInfo = result;
+                        updateRows();
+                    }
+                });
+            }
+        });
     }
 
     private void extractMediaMetadata(String filePath) {
@@ -394,6 +433,8 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
                 } catch (Exception e) {
                     FileLog.e(e);
                 }
+            } else if (position == locationRow) {
+                Browser.openUrl(getParentActivity(), String.format(Locale.US, "https://maps.google.com/?q=%.6f,%.6f", mediaInfo.location[0], mediaInfo.location[1]));
             } else if (position != endRow && position != emptyRow) {
                 TextDetailSettingsCell textCell = (TextDetailSettingsCell) view;
                 try {
@@ -534,6 +575,8 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
         fileSizeRow = messageObject.getSize() != 0 ? rowCount++ : -1;
         fileMimeTypeRow = !TextUtils.isEmpty(messageObject.getMimeType()) ? rowCount++ : -1;
         mediaRow = (width > 0 && height > 0) || !TextUtils.isEmpty(video_codec) || frameRate > 0 || bitRate > 0 || audioBitRate > 0 || sampleRate > 0 ? rowCount++ : -1;
+        platformRow = mediaInfo != null && !mediaInfo.platform.isEmpty() ? rowCount++ : -1;
+        locationRow = mediaInfo != null && mediaInfo.location != null ? rowCount++ : -1;
         dcRow = dc != 0 ? rowCount++ : -1;
         languageRow = TextUtils.isEmpty(MessageHelper.getMessagePlainText(messageObject, messageGroup)) ? -1 : rowCount++;
         buttonsRow = messageObject.messageOwner.reply_markup instanceof TLRPC.TL_replyInlineMarkup ? rowCount++ : -1;
@@ -798,6 +841,10 @@ public class MessageDetailsActivity extends BaseFragment implements Notification
                     } else if (position == dcRow) {
                         String value = String.format(Locale.US, "DC%d %s, %s", dc, getDCName(dc), getDCLocation(dc));
                         textCell.setTextAndValue("DC", value, divider);
+                    } else if (position == platformRow) {
+                        textCell.setTextAndValue(getString(R.string.YoruDetailsPlatform), mediaInfo.platform, divider);
+                    } else if (position == locationRow) {
+                        textCell.setTextAndValue(getString(R.string.YoruDetailsLocation), String.format(Locale.US, "%.6f, %.6f", mediaInfo.location[0], mediaInfo.location[1]), divider);
                     } else if (position == restrictionReasonRow) {
                         ArrayList<TLGen_RestrictionReason> reasons = messageObject.messageOwner.restriction_reason;
                         StringBuilder value = new StringBuilder();

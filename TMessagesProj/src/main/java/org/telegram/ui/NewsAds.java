@@ -17,6 +17,8 @@ import org.telegram.tlgen.*;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import tw.nekomimi.nekogram.NekoConfig;
+
 public class NewsAds {
 
     /**
@@ -115,7 +117,7 @@ public class NewsAds {
 
         /** Asks for more ads, unless some wait, a request runs or the server had none this session. */
         public void load(int classGuid, Runnable onLoaded) {
-            if (loading || exhausted || !pending.isEmpty()) return;
+            if (loading || exhausted || !pending.isEmpty() || NekoConfig.disableAds.Bool()) return;
             loading = true;
             TLMethod_feed_getSponsoredMessages req = new TLMethod_feed_getSponsoredMessages();
             req.for_you = forYou;

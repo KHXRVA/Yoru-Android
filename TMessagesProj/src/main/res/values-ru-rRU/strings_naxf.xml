@@ -557,4 +557,8 @@
     <string name="YoruPluginImpostorAbout">с именем Yoru можно ставить только одобренные плагины, а этот файл не одобрен</string>
     <string name="YoruPluginBlocked">Заблокирован Yoru</string>
     <string name="YoruPluginBlockedNotice">Плагин %1$s заблокирован и выключен.</string>
+    <string name="HideMoneySection">Скрыть «Деньги» в настройках</string>
+    <string name="HideSimilarChannels">Скрыть похожие каналы</string>
+    <string name="YoruDetailsPlatform">Платформа</string>
+    <string name="YoruDetailsLocation">Место</string>
 </resources>

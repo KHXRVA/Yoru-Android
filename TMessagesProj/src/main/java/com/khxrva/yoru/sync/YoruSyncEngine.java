@@ -26,6 +26,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.NotificationsController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
+import org.telegram.tgnet.TLMethod;
 import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tlgen.*;
@@ -417,7 +418,7 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         queue.postRunnable(tickRunnable, problem == PROBLEM_CHANNEL ? 30_000 : busy ? 1000 : 60_000);
     }
 
-    private void request(TLObject request, Consumer<TLObject> done) {
+    private void request(TLMethod<?> request, Consumer<TLObject> done) {
         int current = generation;
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> queue.postRunnable(() -> {
             if (generation == current) {
@@ -624,7 +625,7 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
     private void send(String text, TLRPC.InputMedia media, Consumer<Boolean> done) {
         boolean hidden = !AyuGhostConfig.isSendOnlinePackets(account);
         int date = ConnectionsManager.getInstance(account).getCurrentTime() + (media == null ? TEXT_DELAY : MEDIA_DELAY);
-        TLObject request;
+        TLMethod<?> request;
         if (media == null) {
             TLRPC.TL_messages_sendMessage message = new TLRPC.TL_messages_sendMessage();
             message.peer = inputPeer;

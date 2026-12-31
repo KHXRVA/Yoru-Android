@@ -23327,13 +23327,20 @@ public class MessagesController extends BaseController implements NotificationCe
 
     private HashMap<Long, ChannelRecommendations> cachedChannelRecommendations;
     public ChannelRecommendations getCachedChannelRecommendations(long dialogId) {
-        if (cachedChannelRecommendations == null) {
+        if (cachedChannelRecommendations == null || isSimilarHidden(dialogId)) {
             return null;
         }
         return cachedChannelRecommendations.get(dialogId);
     }
 
+    public static boolean isSimilarHidden(long dialogId) {
+        return dialogId <= 0 && NaConfig.INSTANCE.getHideSimilarChannels().Bool();
+    }
+
     public ChannelRecommendations getChannelRecommendations(long dialogId) {
+        if (isSimilarHidden(dialogId)) {
+            return null;
+        }
         if (cachedChannelRecommendations == null) {
             cachedChannelRecommendations = new HashMap<>();
         }
