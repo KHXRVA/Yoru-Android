@@ -2,7 +2,7 @@ name: Yoru Android
 
 on:
   push:
-    branches: [yoru]
+    branches: [yoru, next]
     paths-ignore: ['**.md']
   workflow_dispatch:
 
