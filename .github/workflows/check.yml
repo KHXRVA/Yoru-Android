@@ -1,0 +1,58 @@
+name: Check
+
+on:
+  push:
+    branches: [yoru]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      TELEGRAM_APP_ID: '1'
+      TELEGRAM_APP_HASH: check
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: check-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            check-
+            gradle-
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "build-tools;36.0.0 platforms;android-36"
+      - name: Compile and test
+        run: |
+          set -o pipefail
+          echo "sdk.dir=${ANDROID_HOME}" > local.properties
+          sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
+          echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -Dfile.encoding=UTF-8" >> gradle.properties
+          chmod +x gradlew
+          ./gradlew :TMessagesProj:compileNormalStagingJavaWithJavac :TMessagesProj:testNormalStagingUnitTest --tests 'com.khxrva.*' --build-cache --continue 2>&1 | tee build.log
+      - name: Publish the log
+        if: always()
+        run: |
+          mkdir log && cd log && git init -q -b ci-check
+          { echo "run $GITHUB_RUN_NUMBER $GITHUB_SHA ${{ job.status }}"; grep -nE -A3 "error:|FAILED|What went wrong|^e: |Execution failed|BUILD " ../build.log | head -400; echo ----; tail -80 ../build.log; } > log.txt || true
+          git add . && git -c user.name=ci -c user.email=ci@localhost commit -qm "run $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ci-check
