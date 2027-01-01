@@ -26,7 +26,10 @@ public final class YoruSyncCodec {
 
     private static final String PACKET_PREFIX = "YORU1";
     private static final String MEDIA_PREFIX = "YORU1M";
-    private static final int PART_SIZE = 2900;
+    private static final byte[] PACKET_MAGIC = "YORUPKT1".getBytes(StandardCharsets.US_ASCII);
+    private static final String PACKET_SUFFIX = ".yorusync";
+    private static final int PACKET_ID_SIZE = 12;
+    public static final int MAX_PACKET_SIZE = 4 * 1024 * 1024;
     private static final int NONCE_SIZE = 12;
     private static final int TAG_SIZE = 16;
     private static final byte[] MAGIC = "YORUMED1".getBytes(StandardCharsets.US_ASCII);
@@ -50,6 +53,16 @@ public final class YoruSyncCodec {
             this.kind = kind;
             this.value = value;
             this.postIds = postIds;
+        }
+    }
+
+    public static final class PacketFile {
+        public final String name;
+        public final byte[] data;
+
+        private PacketFile(String name, byte[] data) {
+            this.name = name;
+            this.data = data;
         }
     }
 
@@ -78,10 +91,13 @@ public final class YoruSyncCodec {
     }
 
     private byte[] seal(JSONObject value, String prefix, String id) throws GeneralSecurityException {
-        byte[] nonce = YoruSyncKey.randomBytes(NONCE_SIZE);
+        return seal(value.toString(), prefix, id, YoruSyncKey.randomBytes(NONCE_SIZE));
+    }
+
+    private byte[] seal(String value, String prefix, String id, byte[] nonce) throws GeneralSecurityException {
         Cipher cipher = cipher(Cipher.ENCRYPT_MODE, packetKey, nonce);
         cipher.updateAAD(associatedData(prefix, id));
-        byte[] encrypted = cipher.doFinal(value.toString().getBytes(StandardCharsets.UTF_8));
+        byte[] encrypted = cipher.doFinal(value.getBytes(StandardCharsets.UTF_8));
         byte[] result = Arrays.copyOf(nonce, NONCE_SIZE + encrypted.length);
         System.arraycopy(encrypted, 0, result, NONCE_SIZE, encrypted.length);
         return result;
@@ -102,16 +118,35 @@ public final class YoruSyncCodec {
         }
     }
 
-    public ArrayList<String> encodePacket(JSONObject packet) throws GeneralSecurityException {
-        String id = YoruSyncKey.randomId();
-        byte[] data = seal(packet, PACKET_PREFIX, id);
-        int count = (data.length + PART_SIZE - 1) / PART_SIZE;
-        ArrayList<String> result = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            byte[] piece = Arrays.copyOfRange(data, i * PART_SIZE, Math.min((i + 1) * PART_SIZE, data.length));
-            result.add(PACKET_PREFIX + ":" + id + ":" + (i + 1) + ":" + count + ":" + YoruSyncKey.toBase64(piece));
+    public PacketFile encodePacket(JSONObject packet) throws GeneralSecurityException {
+        return encodePacket(packet.toString(), YoruSyncKey.randomId(), YoruSyncKey.randomBytes(NONCE_SIZE));
+    }
+
+    PacketFile encodePacket(String packet, String id, byte[] nonce) throws GeneralSecurityException {
+        ByteArrayOutputStream result = new ByteArrayOutputStream();
+        for (byte[] piece : new byte[][]{PACKET_MAGIC, id.getBytes(StandardCharsets.US_ASCII), seal(packet, PACKET_PREFIX, id, nonce)}) {
+            result.write(piece, 0, piece.length);
         }
-        return result;
+        return new PacketFile(id + PACKET_SUFFIX, result.toByteArray());
+    }
+
+    public static boolean isPacketFile(String name, long size) {
+        return name != null && name.endsWith(PACKET_SUFFIX) && size <= MAX_PACKET_SIZE;
+    }
+
+    public Post decodeFile(byte[] data, int postId) {
+        int headerSize = PACKET_MAGIC.length + PACKET_ID_SIZE;
+        if (data.length <= headerSize || !Arrays.equals(Arrays.copyOf(data, PACKET_MAGIC.length), PACKET_MAGIC)) {
+            return new Post(Kind.FOREIGN, null, null);
+        }
+        String id = new String(data, PACKET_MAGIC.length, PACKET_ID_SIZE, StandardCharsets.UTF_8);
+        JSONObject packet = open(Arrays.copyOfRange(data, headerSize, data.length), PACKET_PREFIX, id);
+        if (packet == null) {
+            return new Post(Kind.UNREADABLE, null, null);
+        }
+        ArrayList<Integer> postIds = new ArrayList<>();
+        postIds.add(postId);
+        return new Post(Kind.PACKET, packet, postIds);
     }
 
     public String encodeMedia(JSONObject header) throws GeneralSecurityException {

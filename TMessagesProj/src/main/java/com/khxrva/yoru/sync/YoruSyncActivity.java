@@ -20,6 +20,7 @@ import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.CameraScanActivity;
+import org.telegram.ui.ChatActivity;
 import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.EditTextBoldCursor;
 import org.telegram.ui.Components.LayoutHelper;
@@ -41,6 +42,7 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
     private static final int BUTTON_SIZE = 7;
     private static final int BUTTON_NOW = 8;
     private static final int BUTTON_OFF = 9;
+    private static final int BUTTON_CHANNEL = 10;
     private static final int DEVICE = 100;
 
     private static final int[] SIZES = {-1, 10, 50, 200, 0};
@@ -115,6 +117,7 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
             items.add(UItem.asShadow(null));
             items.add(UItem.asButton(BUTTON_NOW, R.drawable.msg_retry, getString(R.string.YoruSyncNow)).setEnabled(enabled));
         }
+        items.add(UItem.asButton(BUTTON_CHANNEL, R.drawable.msg_channel, getString(R.string.YoruSyncOpenChannel)));
         items.add(UItem.asButton(BUTTON_OFF, R.drawable.msg_delete, getString(R.string.YoruSyncDisconnect)).red());
         items.add(UItem.asShadow(getString(R.string.YoruSyncDisconnectInfo)));
     }
@@ -166,6 +169,9 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
             case BUTTON_NOW:
                 engine.syncNow();
                 BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.YoruSyncNowDone)).show();
+                break;
+            case BUTTON_CHANNEL:
+                openChannel();
                 break;
             case BUTTON_OFF:
                 confirmDisconnect();
@@ -280,6 +286,18 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
                 .setItems(titles, (dialog, which) -> engine.setMegabytes(SIZES[which]))
                 .setNegativeButton(getString(R.string.Cancel), null)
                 .create());
+    }
+
+    private void openChannel() {
+        long channelId = engine.getStatus().channelId;
+        if (channelId == 0) {
+            return;
+        }
+        if (getMessagesController().getChat(channelId) == null) {
+            BulletinFactory.of(this).createErrorBulletin(getString(R.string.YoruSyncNoChannel)).show();
+            return;
+        }
+        presentFragment(ChatActivity.of(-channelId));
     }
 
     private void confirmDisconnect() {

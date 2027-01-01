@@ -53,6 +53,7 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.util.Consumer;
 
 import com.exteragram.messenger.plugins.PluginsController;
+import com.khxrva.yoru.sync.YoruSyncEngine;
 
 import org.telegram.utils.wallpaper.WallpaperFiles;
 import org.telegram.SQLite.SQLiteCursor;
@@ -214,6 +215,7 @@ public class MessagesController extends BaseController implements NotificationCe
     public SavedMessagesController savedMessagesController;
     public UnconfirmedAuthController unconfirmedAuthController;
     private boolean hasArchivedChats;
+    private int syncArchiveLoads;
     private boolean hasStories;
     private ChannelBoostsController channelBoostsControler;
 
@@ -1253,6 +1255,7 @@ public class MessagesController extends BaseController implements NotificationCe
         /** ignoreRead: skip the exclude_read check (a read dialog kept in the list while it is open) */
         public boolean includesDialog(AccountInstance accountInstance, long dialogId, TLGen_Dialog d, boolean ignoreRead) {
             if (accountInstance.getMessagesController().isNewsOnlyDialog(dialogId)) return false;
+            if (dialogId < 0 && dialogId == YoruSyncEngine.hiddenDialogId(accountInstance.getCurrentAccount())) return false;
             if (neverShow.contains(dialogId)) {
                 return false;
             }
@@ -11233,6 +11236,7 @@ public class MessagesController extends BaseController implements NotificationCe
                     dialogsEndReached.put(folderId, true);
                     serverDialogsEndReached.put(folderId, true);
                     loadingDialogs.put(folderId, false);
+                    checkSyncArchive();
                     getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
                     return;
                 }
@@ -12187,6 +12191,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
                         dialogsEndReached.put(folderId, true);
                         serverDialogsEndReached.put(folderId, true);
+                        checkSyncArchive();
                     } else {
                         loadDialogs(folderId, 0, count, false);
                     }
@@ -12654,6 +12659,7 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
                     }
                 }
+                checkSyncArchive();
                 int totalDialogsLoadCount = getUserConfig().getTotalDialogsCount(folderId);
                 long[] dialogsLoadOffset2 = getUserConfig().getDialogLoadOffsets(folderId);
                 if (!fromCache && !migrate && totalDialogsLoadCount < 400 && dialogsLoadOffset2[UserConfig.i_dialogsLoadOffsetId] != -1 && dialogsLoadOffset2[UserConfig.i_dialogsLoadOffsetId] != Integer.MAX_VALUE) {
@@ -21846,8 +21852,12 @@ public class MessagesController extends BaseController implements NotificationCe
                 isLeftPromoChannel = false;
             }
         }
+        final long syncDialogId = YoruSyncEngine.hiddenDialogId(currentAccount);
         for (int a = 0, N = allDialogs.size(); a < N; a++) {
             TLGen_Dialog d = allDialogs.get(a);
+            if (syncDialogId != 0 && d.id == syncDialogId) {
+                continue;
+            }
             if (d instanceof TLGen_Dialog_dialog) {
                 ArrayList<MessageObject> messageObjects = dialogMessage.get(d.id);
                 if (messageObjects != null) {
@@ -21978,6 +21988,7 @@ public class MessagesController extends BaseController implements NotificationCe
         }
 
         hasArchivedChats = dialogsByFolder.get(1, null) != null;
+        checkSyncArchive();
 
         for (int b = 0; b < selectedDialogFilter.length; b++) {
             final DialogFilter filter = selectedDialogFilter[b];
@@ -22004,6 +22015,42 @@ public class MessagesController extends BaseController implements NotificationCe
                 }
             }
         }
+    }
+
+    private void checkSyncArchive() {
+        final long syncDialogId = YoruSyncEngine.hiddenDialogId(currentAccount);
+        final TLGen_Dialog channel = syncDialogId == 0 ? null : dialogs_dict.get(syncDialogId);
+        if (channel == null || channel.folder_id != 1 || dialogsByFolder.get(1) != null) {
+            return;
+        }
+        final boolean fromCache = !dialogsEndReached.get(1);
+        if (fromCache || getUserConfig().getDialogLoadOffsets(1)[UserConfig.i_dialogsLoadOffsetId] != Integer.MAX_VALUE) {
+            hasArchivedChats = true;
+            if (!loadingDialogs.get(1) && syncArchiveLoads < 10) {
+                syncArchiveLoads++;
+                AndroidUtilities.runOnUIThread(() -> loadDialogs(1, -1, 100, fromCache));
+            }
+            return;
+        }
+        hasArchivedChats = false;
+        final long folderDialogId = DialogObject.makeFolderDialogId(1);
+        final TLGen_Dialog folder = dialogs_dict.get(folderDialogId);
+        if (folder == null || getStoriesController().hasHiddenStories()) {
+            return;
+        }
+        dialogs_dict.remove(folderDialogId);
+        allDialogs.remove(folder);
+        final ArrayList<TLGen_Dialog> mainDialogs = dialogsByFolder.get(0);
+        if (mainDialogs != null) {
+            mainDialogs.remove(folder);
+        }
+    }
+
+    public void updateSyncChannelVisibility() {
+        syncArchiveLoads = 0;
+        sortDialogs(null);
+        checkArchiveFolder();
+        getNotificationCenter().postNotificationName(NotificationCenter.dialogsNeedReload);
     }
 
     private boolean addDialogToItsCommunity(TLGen_Dialog dialog) {

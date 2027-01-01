@@ -389,7 +389,7 @@
     <string name="YoruSyncAbout">Experimental. Deleted messages, edits and media move between your devices with Yoru: Android, PC and iPhone. Everything is encrypted with a key that only your devices have.</string>
     <string name="YoruSyncFirstDevice">First device</string>
     <string name="YoruSyncCreate">Create a channel and turn on</string>
-    <string name="YoruSyncCreateInfo">Yoru will create a private channel, mute it and move it to the archive.</string>
+    <string name="YoruSyncCreateInfo">Yoru will create a private channel and hide it from your chat list.</string>
     <string name="YoruSyncOtherDevice">Already on elsewhere</string>
     <string name="YoruSyncScan">Scan the QR code</string>
     <string name="YoruSyncEnter">Enter the key</string>
@@ -416,6 +416,8 @@
     <string name="YoruSyncThisDevice">this device</string>
     <string name="YoruSyncNow">Sync now</string>
     <string name="YoruSyncNowDone">Checking the channel</string>
+    <string name="YoruSyncOpenChannel">Open the channel</string>
+    <string name="YoruSyncChannelAbout">Yoru service channel: your devices pass deleted messages to each other through it. Everything is encrypted. Do not write here or delete the channel.</string>
     <string name="YoruSyncDisconnect">Disconnect</string>
     <string name="YoruSyncDisconnectInfo">The channel and everything already saved stay in place.</string>
     <string name="YoruSyncDisconnectSure">This device will forget the key. To connect again you will need the key from another device.</string>

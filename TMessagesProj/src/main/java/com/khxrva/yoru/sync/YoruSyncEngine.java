@@ -21,9 +21,11 @@ import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.DispatchQueue;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
+import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.NotificationsController;
+import org.telegram.messenger.R;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.ConnectionsManager;
 import org.telegram.tgnet.TLMethod;
@@ -31,12 +33,15 @@ import org.telegram.tgnet.TLObject;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.tlgen.*;
 
+import java.io.DataInputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -48,12 +53,14 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
     public static final int PROBLEM_CHANNEL = 1;
     public static final int PROBLEM_UNREADABLE = 2;
 
-    private static final int TEXT_DELAY = 12;
+    private static final int PACKET_DELAY = 12;
     private static final int MEDIA_DELAY = 30;
     private static final long MAX_FILE_SIZE = 2_000_000_000L;
     private static final long ACTIVE_POLL_INTERVAL = 60_000;
     private static final long BACKGROUND_POLL_INTERVAL = 15 * 60_000;
     private static final long DOWNLOAD_TIMEOUT = 60 * 60_000;
+    private static final long PACKET_TIMEOUT = 60_000;
+    private static final int MAX_KEPT_PACKETS = 100;
 
     private static final YoruSyncEngine[] ENGINES = new YoruSyncEngine[UserConfig.MAX_ACCOUNT_COUNT];
 
@@ -100,7 +107,9 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
     private boolean uploading;
     private boolean downloading;
     private final ArrayList<Download> downloads = new ArrayList<>();
+    private final HashMap<Integer, byte[]> packets = new HashMap<>();
     private volatile long channelId;
+    private volatile long hiddenChannelId;
     private volatile Status status = new Status();
 
     private YoruSyncEngine(int account) {
@@ -120,7 +129,18 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
 
     public static void start(int account) {
         YoruSyncEngine engine = getInstance(account);
+        long userId = UserConfig.getInstance(account).getClientUserId();
+        YoruSyncKey key = userId == 0 ? null : YoruSyncKey.parse(preferences(userId).getString("key", null));
+        engine.hiddenChannelId = key == null ? 0 : key.channelId;
         engine.queue.postRunnable(engine::load);
+    }
+
+    public static long hiddenDialogId(int account) {
+        YoruSyncEngine engine;
+        synchronized (ENGINES) {
+            engine = ENGINES[account];
+        }
+        return engine == null ? 0 : -engine.hiddenChannelId;
     }
 
     public static boolean isChannel(int account, long dialogId) {
@@ -166,6 +186,10 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
     }
 
     private SharedPreferences preferences() {
+        return preferences(userId);
+    }
+
+    private static SharedPreferences preferences(long userId) {
         return ApplicationLoader.applicationContext.getSharedPreferences("yoru_sync_" + userId, Activity.MODE_PRIVATE);
     }
 
@@ -216,6 +240,7 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         lastPoll = lastResolve = lastRemoval = 0;
         polling = sending = uploading = downloading = false;
         downloads.clear();
+        packets.clear();
         key = userId == 0 ? null : YoruSyncKey.parse(preferences().getString("key", null));
         codec = null;
         channelId = 0;
@@ -235,6 +260,11 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
             }
             needsPoll = true;
             queue.postRunnable(tickRunnable);
+        }
+        long hidden = key == null ? 0 : key.channelId;
+        if (hiddenChannelId != hidden) {
+            hiddenChannelId = hidden;
+            AndroidUtilities.runOnUIThread(() -> MessagesController.getInstance(account).updateSyncChannelVisibility());
         }
         updateStatus();
     }
@@ -286,7 +316,7 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         TLMethod_channels_createChannel request = new TLMethod_channels_createChannel();
         request.broadcast = true;
         request.title = "Yoru Sync";
-        request.about = "";
+        request.about = LocaleController.getString(R.string.YoruSyncChannelAbout);
         ConnectionsManager.getInstance(account).sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
             TLGen_Chat chat = null;
             if (response instanceof TLGen_Updates updates) {
@@ -343,10 +373,8 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         queue.postRunnable(() -> {
             if (codec != null && state != null && inputPeer != null) {
                 try {
-                    for (String text : codec.encodePacket(state.byePacket(deviceName(), "android", now()))) {
-                        send(text, null, ignored -> {
-                        });
-                    }
+                    sendPacket(state.byePacket(deviceName(), "android", now()), true, ignored -> {
+                    });
                 } catch (GeneralSecurityException e) {
                     FileLog.e(e);
                 }
@@ -485,15 +513,83 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
                 }
             }
             posts.sort((a, b) -> Integer.compare(a.id, b.id));
-            for (TLRPC.Message post : posts) {
-                process(post, needs);
-            }
-            if (posts.size() >= 50) {
-                loadPosts(posts.get(posts.size() - 1).id, needs);
-            } else {
-                finishPoll(needs, true);
-            }
+            process(posts, 0, needs, () -> {
+                if (posts.size() >= 50) {
+                    loadPosts(posts.get(posts.size() - 1).id, needs);
+                } else {
+                    finishPoll(needs, true);
+                }
+            });
         });
+    }
+
+    private void process(ArrayList<TLRPC.Message> posts, int from, ArrayList<Need> needs, Runnable done) {
+        for (int i = from; i < posts.size(); i++) {
+            TLRPC.Message message = posts.get(i);
+            if (state.isProcessed(message.id)) {
+                continue;
+            }
+            byte[] packet = packets.get(message.id);
+            TLRPC.Document document = message.media == null ? null : message.media.document;
+            if (packet == null && document != null && YoruSyncCodec.isPacketFile(FileLoader.getDocumentFileName(document), document.size)) {
+                int next = i + 1;
+                loadPacket(document, data -> {
+                    if (data == null) {
+                        state.waiting(message.id, message.date);
+                    } else {
+                        process(message, codec.decodeFile(data, message.id), needs);
+                        keepPacket(message.id, data);
+                    }
+                    process(posts, next, needs, done);
+                });
+                return;
+            }
+            process(message, packet == null ? codec.decode(message.message, message.id) : codec.decodeFile(packet, message.id), needs);
+        }
+        done.run();
+    }
+
+    private void keepPacket(int postId, byte[] data) {
+        if (state.isProcessed(postId)) {
+            return;
+        }
+        if (packets.size() >= MAX_KEPT_PACKETS) {
+            packets.clear();
+        }
+        packets.put(postId, data);
+    }
+
+    private void loadPacket(TLRPC.Document document, Consumer<byte[]> done) {
+        int current = generation;
+        loadFile(document, FileLoader.PRIORITY_HIGH, PACKET_TIMEOUT, file -> queue.postRunnable(() -> {
+            byte[] data = file == null ? null : readPacket(file);
+            if (generation == current) {
+                done.accept(data);
+            }
+        }));
+    }
+
+    private static byte[] readPacket(File file) {
+        try (DataInputStream input = new DataInputStream(new FileInputStream(file))) {
+            long size = file.length();
+            if (size > YoruSyncCodec.MAX_PACKET_SIZE) {
+                return null;
+            }
+            byte[] data = new byte[(int) size];
+            input.readFully(data);
+            return data;
+        } catch (IOException e) {
+            FileLog.e(e);
+            return null;
+        } finally {
+            delete(file);
+        }
+    }
+
+    private static void delete(File file) {
+        if (file.exists() && !file.delete()) {
+            file.deleteOnExit();
+        }
     }
 
     private void finishPoll(ArrayList<Need> needs, boolean success) {
@@ -513,12 +609,8 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         tick();
     }
 
-    private void process(TLRPC.Message message, ArrayList<Need> needs) {
-        if (state.isProcessed(message.id)) {
-            return;
-        }
+    private void process(TLRPC.Message message, YoruSyncCodec.Post post, ArrayList<Need> needs) {
         double now = now();
-        YoruSyncCodec.Post post = codec.decode(message.message, message.id);
         switch (post.kind) {
             case FOREIGN:
                 state.passed(message.id);
@@ -586,27 +678,10 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         if (packet == null) {
             return;
         }
-        ArrayList<String> parts;
-        try {
-            parts = codec.encodePacket(packet);
-        } catch (GeneralSecurityException e) {
-            FileLog.e(e);
-            state.failed(packet, now);
-            return;
-        }
         sending = true;
-        sendParts(packet, parts, 0);
-    }
-
-    private void sendParts(JSONObject packet, ArrayList<String> parts, int index) {
-        send(parts.get(index), null, success -> {
-            if (success && index + 1 < parts.size()) {
-                int current = generation;
-                queue.postRunnable(() -> {
-                    if (generation == current) {
-                        sendParts(packet, parts, index + 1);
-                    }
-                }, 1000);
+        int current = generation;
+        Consumer<Boolean> done = success -> {
+            if (generation != current) {
                 return;
             }
             sending = false;
@@ -619,44 +694,76 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
             saveState();
             updateStatus();
             tick();
-        });
+        };
+        try {
+            sendPacket(packet, false, done);
+        } catch (GeneralSecurityException e) {
+            FileLog.e(e);
+            sending = false;
+            state.failed(packet, now);
+        }
     }
 
-    private void send(String text, TLRPC.InputMedia media, Consumer<Boolean> done) {
-        boolean hidden = !AyuGhostConfig.isSendOnlinePackets(account);
-        int date = ConnectionsManager.getInstance(account).getCurrentTime() + (media == null ? TEXT_DELAY : MEDIA_DELAY);
-        TLMethod<?> request;
-        if (media == null) {
-            TLRPC.TL_messages_sendMessage message = new TLRPC.TL_messages_sendMessage();
-            message.peer = inputPeer;
-            message.message = text;
-            message.silent = true;
-            message.no_webpage = true;
-            message.random_id = YoruSyncKey.randomLong();
-            if (hidden) {
-                message.flags |= 1024;
-                message.schedule_date = date;
-            }
-            request = message;
-        } else {
-            TLRPC.TL_messages_sendMedia message = new TLRPC.TL_messages_sendMedia();
-            message.peer = inputPeer;
-            message.message = text;
-            message.media = media;
-            message.silent = true;
-            message.random_id = YoruSyncKey.randomLong();
-            if (hidden) {
-                message.flags |= 1024;
-                message.schedule_date = date;
-            }
-            request = message;
+    private void sendPacket(JSONObject packet, boolean last, Consumer<Boolean> done) throws GeneralSecurityException {
+        YoruSyncCodec.PacketFile packetFile = codec.encodePacket(packet);
+        File file = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), packetFile.name);
+        try (FileOutputStream output = new FileOutputStream(file)) {
+            output.write(packetFile.data);
+        } catch (IOException e) {
+            FileLog.e(e);
+            delete(file);
+            queue.postRunnable(() -> done.accept(false));
+            return;
         }
-        request(request, response -> {
-            if (response instanceof TLGen_Updates updates) {
-                MessagesController.getInstance(account).processUpdates(updates, false);
+        sendFile(file, "", PACKET_DELAY, last, done);
+    }
+
+    private void sendFile(File file, String caption, int delay, boolean last, Consumer<Boolean> done) {
+        int current = generation;
+        TLGen_InputPeer peer = inputPeer;
+        Consumer<Boolean> finish = success -> {
+            delete(file);
+            done.accept(success);
+        };
+        AndroidUtilities.runOnUIThread(() -> FileLoader.getInstance(account).uploadFile(file.getAbsolutePath(), input -> queue.postRunnable(() -> {
+            if (input == null || peer == null || !last && generation != current) {
+                finish.accept(false);
+                return;
             }
-            done.accept(response != null);
-        });
+            ConnectionsManager.getInstance(account).sendRequest(fileRequest(peer, input, file.getName(), caption, delay), (response, error) -> queue.postRunnable(() -> {
+                if (response instanceof TLGen_Updates updates) {
+                    MessagesController.getInstance(account).processUpdates(updates, false);
+                }
+                finish.accept(response instanceof TLGen_Updates);
+            }));
+        })));
+    }
+
+    private TLMethod<?> fileRequest(TLGen_InputPeer peer, TLGen_InputFile file, String name, String caption, int delay) {
+        TLRPC.TL_inputMediaUploadedDocument media = new TLRPC.TL_inputMediaUploadedDocument();
+        media.file = file;
+        media.force_file = true;
+        media.mime_type = "application/octet-stream";
+        TLRPC.TL_documentAttributeFilename attribute = new TLRPC.TL_documentAttributeFilename();
+        attribute.file_name = name;
+        media.attributes.add(attribute);
+        TLRPC.TL_messages_sendMedia request = new TLRPC.TL_messages_sendMedia();
+        request.peer = peer;
+        request.message = caption;
+        request.media = media;
+        request.silent = true;
+        request.random_id = YoruSyncKey.randomLong();
+        if (!caption.isEmpty()) {
+            TLRPC.TL_messageEntitySpoiler spoiler = new TLRPC.TL_messageEntitySpoiler();
+            spoiler.length = caption.length();
+            request.entities.add(spoiler);
+            request.flags |= 8;
+        }
+        if (!AyuGhostConfig.isSendOnlinePackets(account)) {
+            request.flags |= 1024;
+            request.schedule_date = ConnectionsManager.getInstance(account).getCurrentTime() + delay;
+        }
+        return request;
     }
 
     private void upload(String mediaKey) {
@@ -679,38 +786,19 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
                     finishUpload(mediaKey, encrypted, current, false);
                     return;
                 }
-                AndroidUtilities.runOnUIThread(() -> FileLoader.getInstance(account).uploadFile(encrypted.getAbsolutePath(), file -> queue.postRunnable(() -> {
-                    if (file == null || generation != current) {
-                        finishUpload(mediaKey, encrypted, current, false);
-                        return;
-                    }
-                    sendUploaded(mediaKey, size, encrypted, file, current);
-                })));
+                try {
+                    String caption = codec.encodeMedia(new JSONObject().put("v", 1).put("dev", state.dev).put("k", mediaKey).put("size", size));
+                    sendFile(encrypted, caption, MEDIA_DELAY, false, sent -> finishUpload(mediaKey, encrypted, current, sent));
+                } catch (GeneralSecurityException | JSONException e) {
+                    FileLog.e(e);
+                    finishUpload(mediaKey, encrypted, current, false);
+                }
             });
         });
     }
 
-    private void sendUploaded(String mediaKey, long size, File encrypted, TLGen_InputFile file, int current) {
-        TLRPC.TL_inputMediaUploadedDocument media = new TLRPC.TL_inputMediaUploadedDocument();
-        media.file = file;
-        media.force_file = true;
-        media.mime_type = "application/octet-stream";
-        TLRPC.TL_documentAttributeFilename name = new TLRPC.TL_documentAttributeFilename();
-        name.file_name = encrypted.getName();
-        media.attributes.add(name);
-        try {
-            String caption = codec.encodeMedia(new JSONObject().put("v", 1).put("dev", state.dev).put("k", mediaKey).put("size", size));
-            send(caption, media, success -> finishUpload(mediaKey, encrypted, current, success));
-        } catch (GeneralSecurityException | JSONException e) {
-            FileLog.e(e);
-            finishUpload(mediaKey, encrypted, current, false);
-        }
-    }
-
     private void finishUpload(String mediaKey, File encrypted, int current, boolean success) {
-        if (encrypted.exists() && !encrypted.delete()) {
-            encrypted.deleteOnExit();
-        }
+        delete(encrypted);
         if (generation != current) {
             return;
         }
@@ -738,8 +826,19 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         }
         downloading = true;
         int current = generation;
-        String name = FileLoader.getAttachFileName(download.document);
         YoruSyncKey syncKey = key;
+        loadFile(download.document, FileLoader.PRIORITY_LOW, DOWNLOAD_TIMEOUT, file -> Files.run(() -> {
+            boolean success = file != null && decrypt(download, file, syncKey);
+            queue.postRunnable(() -> {
+                if (generation == current) {
+                    finishDownload(download, success || file != null);
+                }
+            });
+        }));
+    }
+
+    private void loadFile(TLRPC.Document document, int priority, long timeout, Consumer<File> done) {
+        String name = FileLoader.getAttachFileName(document);
         AndroidUtilities.runOnUIThread(() -> {
             NotificationCenter center = NotificationCenter.getInstance(account);
             NotificationCenter.NotificationCenterDelegate[] observer = new NotificationCenter.NotificationCenterDelegate[1];
@@ -751,24 +850,17 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
                 finished[0] = true;
                 center.removeObserver(observer[0], NotificationCenter.fileLoaded);
                 center.removeObserver(observer[0], NotificationCenter.fileLoadFailed);
-                Files.run(() -> {
-                    boolean success = file != null && decrypt(download, file, syncKey);
-                    queue.postRunnable(() -> {
-                        if (generation == current) {
-                            finishDownload(download, success || file != null);
-                        }
-                    });
-                });
+                done.accept(file);
             };
             observer[0] = (id, currentAccount, args) -> {
                 if (args.length > 0 && TextUtils.equals(String.valueOf(args[0]), name)) {
-                    finish.accept(id == NotificationCenter.fileLoaded && args.length > 1 && args[1] instanceof File file ? file : id == NotificationCenter.fileLoaded ? FileLoader.getInstance(account).getPathToAttach(download.document, true) : null);
+                    finish.accept(id == NotificationCenter.fileLoaded && args.length > 1 && args[1] instanceof File file ? file : id == NotificationCenter.fileLoaded ? FileLoader.getInstance(account).getPathToAttach(document, true) : null);
                 }
             };
             center.addObserver(observer[0], NotificationCenter.fileLoaded);
             center.addObserver(observer[0], NotificationCenter.fileLoadFailed);
-            FileLoader.getInstance(account).loadFile(download.document, null, FileLoader.PRIORITY_LOW, 1);
-            AndroidUtilities.runOnUIThread(() -> finish.accept(null), DOWNLOAD_TIMEOUT);
+            FileLoader.getInstance(account).loadFile(document, null, priority, 1);
+            AndroidUtilities.runOnUIThread(() -> finish.accept(null), timeout);
         });
     }
 
@@ -777,12 +869,8 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         try {
             return YoruSyncCodec.decryptFile(file, target, syncKey) && YoruSyncMessages.saveFile(account, download.key, target);
         } finally {
-            if (target.exists() && !target.delete()) {
-                target.deleteOnExit();
-            }
-            if (file.exists() && !file.delete()) {
-                file.deleteOnExit();
-            }
+            delete(target);
+            delete(file);
         }
     }
 

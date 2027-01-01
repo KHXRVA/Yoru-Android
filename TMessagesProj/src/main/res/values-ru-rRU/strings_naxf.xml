@@ -461,7 +461,7 @@
     <string name="YoruSyncAbout">Экспериментальная функция. Удалённые сообщения, правки и медиа переходят между вашими устройствами с Yoru: Android, ПК и iPhone. Всё шифруется ключом, который есть только на ваших устройствах.</string>
     <string name="YoruSyncFirstDevice">Первое устройство</string>
     <string name="YoruSyncCreate">Создать канал и включить</string>
-    <string name="YoruSyncCreateInfo">Yoru создаст закрытый канал, отключит в нём звук и уберёт в архив.</string>
+    <string name="YoruSyncCreateInfo">Yoru создаст закрытый канал и спрячет его из списка чатов.</string>
     <string name="YoruSyncOtherDevice">Уже включено на другом устройстве</string>
     <string name="YoruSyncScan">Сканировать QR-код</string>
     <string name="YoruSyncEnter">Ввести ключ</string>
@@ -488,6 +488,8 @@
     <string name="YoruSyncThisDevice">это устройство</string>
     <string name="YoruSyncNow">Синхронизировать сейчас</string>
     <string name="YoruSyncNowDone">Проверяем канал</string>
+    <string name="YoruSyncOpenChannel">Открыть канал</string>
+    <string name="YoruSyncChannelAbout">Служебный канал Yoru: через него ваши устройства передают друг другу удалённые сообщения. Всё зашифровано. Писать сюда и удалять канал не нужно.</string>
     <string name="YoruSyncDisconnect">Отключить</string>
     <string name="YoruSyncDisconnectInfo">Канал и всё, что уже сохранено, останутся на месте.</string>
     <string name="YoruSyncDisconnectSure">Устройство забудет ключ. Чтобы подключиться снова, понадобится ключ с другого устройства.</string>

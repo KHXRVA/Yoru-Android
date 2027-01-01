@@ -15,14 +15,19 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
 import java.util.TreeMap;
+
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
 
 public class YoruSyncTest {
 
     private static final String KEY = "yoru-sync:1:777:1234567890:-5:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8";
     private static final String PACKET = "YORU1:AAAAAAAAAAAA:1:1:AAECAwQFBgcICQoLNoIy8qIBuTAcWF3xziHQvrZF4MyH1_2T9h_yR9wMiO_xJZEx0x80ZHSozR8xK2ejcYFuF07mSF_DnxFe4bkJXSmR-Clbua0m50VBoavMSQLfxuiAVUCIM1dTVyllF5LtHJHO6uIls8zJym4mtiqEOBaZUg6JtDHTr6yOJ1G_SUozN5Vmh0WKrV7dZV788IoYBq_CgPjapk-nkccNv9dHMUfNbiOhKccR_BD0u5l-DehnzCLJqSa1rtRo0lSgscTon7EO2hblA6izTYqYtpMYrcvyIzRA5E6oZtxBJvIFDMhv9Svf";
+    private static final String PACKET_FILE = "WU9SVVBLVDFBQUFBQUFBQUFBQUEAAQIDBAUGBwgJCgs2gjLyogG5MBxYXfHOIdC+tkXgzIfX/ZP2H/JH3AyI7/ElkTHTHzRkdKjNHzErZ6NxgW4XTuZIX8OfEV7huQldKZH4KVu5rSbnRUGhq8xJAt/G6IBVQIgzV1NXKWUXku0ckc7q4iWzzMnKbia2KoQ4FplSDom0MdOvrI4nUb9JSjM3lWaHRYqtXt1lXvzwihgGr8KA+NqmT6eRxw2/10cxR81uI6EpxxH8EPS7mX4N6GfMIsmpJrWu1GjSVKCxxOifsQ7aFuUDqLNNipi2kxity/IjNEDkTqhm3EEm8gUMyG/1K98=";
     private static final String MEDIA = "YORU1M:AAAAAAAAAAAA:AAECAwQFBgcICQoLNoI14qYBuSdUH0_Vmi_I9_AatPiRyeXBohHqb85UjqWqYIMn0xwibGf5-vxzBzJ8Iz_ymQZ1yWXOLA";
     private static final String SMALL_FILE = "594f52554d4544310909090909090909090909090909090909090909090909090909090909090909ee89075a70ea77289616b74977fca61d2fcebd878810d1245f47";
     private static final String EMPTY_FILE = "594f52554d4544310909090909090909090909090909090909090909090909090909090909090909b6295b7332ea22126252f8b67ae340ac";
@@ -33,6 +38,10 @@ public class YoruSyncTest {
 
         void post(String text) {
             posts.put(nextId++, text);
+        }
+
+        void post(YoruSyncCodec.PacketFile file) {
+            post("file:" + Base64.getEncoder().encodeToString(file.data));
         }
     }
 
@@ -55,7 +64,8 @@ public class YoruSyncTest {
                 if (id <= state.cursor() || state.isProcessed(id)) {
                     continue;
                 }
-                YoruSyncCodec.Post post = codec.decode(channel.posts.get(id), id);
+                String text = channel.posts.get(id);
+                YoruSyncCodec.Post post = text.startsWith("file:") ? codec.decodeFile(Base64.getDecoder().decode(text.substring(5)), id) : codec.decode(text, id);
                 switch (post.kind) {
                     case PACKET:
                         for (JSONObject event : state.receive(post.value, post.postIds, now)) {
@@ -86,9 +96,7 @@ public class YoruSyncTest {
             }
             JSONObject packet = state.nextPacket(state.dev, "test", now);
             if (packet != null) {
-                for (String text : codec.encodePacket(packet)) {
-                    channel.post(text);
-                }
+                channel.post(codec.encodePacket(packet));
                 state.sent(packet, now);
             }
             String upload = state.nextUpload(now);
@@ -126,11 +134,22 @@ public class YoruSyncTest {
     private static double hello(List<Client> clients, Channel channel, double now) throws Exception {
         for (Client client : clients) {
             JSONObject packet = new JSONObject().put("v", 1).put("dev", client.state.dev).put("name", client.state.dev).put("os", "test").put("time", (int) now).put("cur", 0).put("ev", new JSONArray());
-            for (String text : client.codec.encodePacket(packet)) {
+            for (String text : oldParts(client.codec.encodePacket(packet))) {
                 channel.post(text);
             }
         }
         return run(clients, channel, now, 3);
+    }
+
+    private static ArrayList<String> oldParts(YoruSyncCodec.PacketFile file) {
+        String id = new String(file.data, 8, 12, StandardCharsets.US_ASCII);
+        byte[] data = Arrays.copyOfRange(file.data, 20, file.data.length);
+        int count = (data.length + 2899) / 2900;
+        ArrayList<String> result = new ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            result.add("YORU1:" + id + ":" + (i + 1) + ":" + count + ":" + YoruSyncKey.toBase64(Arrays.copyOfRange(data, i * 2900, Math.min((i + 1) * 2900, data.length))));
+        }
+        return result;
     }
 
     private static String hex(byte[] data) {
@@ -151,6 +170,26 @@ public class YoruSyncTest {
         assertEquals(YoruSyncCodec.Kind.PACKET, packet.kind);
         assertEquals(List.of(9), packet.postIds);
         assertEquals("\u043f\u0440\u0438\u0432\u0435\u0442 https://x.y/z", packet.value.getJSONArray("ev").getJSONObject(0).getString("text"));
+        byte[] file = Base64.getDecoder().decode(PACKET_FILE);
+        YoruSyncCodec.Post same = codec.decodeFile(file, 9);
+        assertEquals(YoruSyncCodec.Kind.PACKET, same.kind);
+        assertEquals(List.of(9), same.postIds);
+        assertTrue(packet.value.similar(same.value));
+        byte[] nonce = Arrays.copyOfRange(file, 20, 32);
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.DECRYPT_MODE, key.packetKey(), new GCMParameterSpec(128, nonce));
+        cipher.updateAAD("YORU1:AAAAAAAAAAAA:777".getBytes(StandardCharsets.UTF_8));
+        String plain = new String(cipher.doFinal(file, 32, file.length - 32), StandardCharsets.UTF_8);
+        YoruSyncCodec.PacketFile encoded = codec.encodePacket(plain, "AAAAAAAAAAAA", nonce);
+        assertEquals("AAAAAAAAAAAA.yorusync", encoded.name);
+        assertEquals(PACKET_FILE, Base64.getEncoder().encodeToString(encoded.data));
+        assertEquals(YoruSyncCodec.Kind.UNREADABLE, codec.decodeFile("YORUPKT1AAAAAAAAAAAAbroken".getBytes(StandardCharsets.US_ASCII), 9).kind);
+        assertEquals(YoruSyncCodec.Kind.FOREIGN, codec.decodeFile("something else, not a packet".getBytes(StandardCharsets.US_ASCII), 9).kind);
+        assertEquals(YoruSyncCodec.Kind.FOREIGN, codec.decodeFile(new byte[0], 9).kind);
+        assertTrue(YoruSyncCodec.isPacketFile("AAAAAAAAAAAA.yorusync", 300));
+        assertFalse(YoruSyncCodec.isPacketFile("AAAAAAAAAAAA.yoru", 300));
+        assertFalse(YoruSyncCodec.isPacketFile(null, 300));
+        assertFalse(YoruSyncCodec.isPacketFile("a.yorusync", 5_000_000));
         YoruSyncCodec.Post media = codec.decode(MEDIA, 1);
         assertEquals(YoruSyncCodec.Kind.MEDIA, media.kind);
         assertEquals("devA", media.value.getString("dev"));
@@ -158,6 +197,7 @@ public class YoruSyncTest {
         assertEquals(10, media.value.getInt("size"));
         YoruSyncCodec other = new YoruSyncCodec(YoruSyncKey.parse(KEY.replace(":777:", ":778:")));
         assertEquals(YoruSyncCodec.Kind.UNREADABLE, other.decode(PACKET, 1).kind);
+        assertEquals(YoruSyncCodec.Kind.UNREADABLE, other.decodeFile(file, 1).kind);
         assertEquals(YoruSyncCodec.Kind.FOREIGN, codec.decode("hello", 1).kind);
         assertEquals(YoruSyncCodec.Kind.UNREADABLE, codec.decode("YORU1:a:1:0:AA", 1).kind);
     }
@@ -196,7 +236,9 @@ public class YoruSyncTest {
     public void longPacket() throws Exception {
         YoruSyncCodec codec = new YoruSyncCodec(YoruSyncKey.parse(KEY));
         String text = "\u0436".repeat(9000);
-        ArrayList<String> parts = codec.encodePacket(new JSONObject().put("v", 1).put("dev", "a").put("ev", new JSONArray().put(deleted(1, false).put("text", text))));
+        YoruSyncCodec.PacketFile file = codec.encodePacket(new JSONObject().put("v", 1).put("dev", "a").put("ev", new JSONArray().put(deleted(1, false).put("text", text))));
+        assertEquals(text, codec.decodeFile(file.data, 1).value.getJSONArray("ev").getJSONObject(0).getString("text"));
+        ArrayList<String> parts = oldParts(file);
         assertTrue(parts.size() > 5);
         for (int i = parts.size() - 1; i >= 0; i--) {
             assertTrue(parts.get(i).length() <= 4096);
@@ -289,7 +331,7 @@ public class YoruSyncTest {
         now = run(clients, channel, now + 3 * 86400, 10);
         clients.get(0).state.enqueue(deleted(2, false), now);
         run(clients, channel, now, 60);
-        assertEquals(3, channel.posts.values().stream().filter(text -> text.startsWith("YORU1:")).count());
+        assertEquals(3, channel.posts.values().stream().filter(text -> text.startsWith("YORU1:") || text.startsWith("file:")).count());
         assertTrue(channel.posts.containsValue("my note"));
     }
 
@@ -298,9 +340,7 @@ public class YoruSyncTest {
         Channel channel = new Channel();
         List<Client> clients = List.of(new Client("a"), new Client("b"));
         double now = hello(clients, channel, 1000);
-        for (String text : clients.get(1).codec.encodePacket(clients.get(1).state.byePacket("b", "test", now))) {
-            channel.post(text);
-        }
+        channel.post(clients.get(1).codec.encodePacket(clients.get(1).state.byePacket("b", "test", now)));
         run(clients.subList(0, 1), channel, now, 3);
         assertTrue(clients.get(0).state.devices.isEmpty());
     }
