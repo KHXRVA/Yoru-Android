@@ -174,7 +174,7 @@ public class YoruSyncTest {
         YoruSyncCodec.Post same = codec.decodeFile(file, 9);
         assertEquals(YoruSyncCodec.Kind.PACKET, same.kind);
         assertEquals(List.of(9), same.postIds);
-        assertTrue(packet.value.similar(same.value));
+        assertEquals(packet.value.toString(), same.value.toString());
         byte[] nonce = Arrays.copyOfRange(file, 20, 32);
         Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE, key.packetKey(), new GCMParameterSpec(128, nonce));

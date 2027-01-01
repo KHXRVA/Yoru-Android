@@ -11,7 +11,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 public final class YoruSyncKey {
 
-    private static final String PREFIX = "yoru-sync";
+    static final String PREFIX = "yoru-sync";
     private static final SecureRandom RANDOM = new SecureRandom();
 
     public final long accountId;

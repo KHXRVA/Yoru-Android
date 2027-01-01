@@ -427,6 +427,12 @@
     <string name="YoruSyncWrongKey">The key is wrong or belongs to another account</string>
     <string name="YoruSyncWarningTitle">Experimental feature</string>
     <string name="YoruSyncWarning">Telegram may limit the channel or the account for storing data this way. You turn it on at your own risk.</string>
+    <string name="YoruSyncLinkWarning">Connect only a key from your own device: whoever has this key may read your deleted messages.</string>
+    <string name="YoruSyncLinkLogin">Log in first, then open the key again</string>
+    <string name="YoruSyncSameKey">This key is already connected</string>
+    <string name="YoruSyncReplaceTitle">Replace the key?</string>
+    <string name="YoruSyncReplaceInfo">This device already uses another key. It will forget that key and stop syncing with devices that still have it.</string>
+    <string name="YoruSyncReplace">Replace</string>
     <string name="YoruSyncWarningAgree">I agree</string>
     <string name="StreamerMode">Streamer mode</string>
     <string name="StreamerModeInfo">Yoru is hidden in screenshots, screen recordings and streams.</string>

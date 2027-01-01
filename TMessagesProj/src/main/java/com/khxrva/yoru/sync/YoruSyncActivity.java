@@ -30,6 +30,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class YoruSyncActivity extends UniversalFragment implements NotificationCenter.NotificationCenterDelegate {
 
@@ -49,6 +50,15 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
 
     private YoruSyncEngine engine;
     private boolean creating;
+    private String linkKey;
+
+    public YoruSyncActivity() {
+        this(null);
+    }
+
+    public YoruSyncActivity(String linkKey) {
+        this.linkKey = linkKey;
+    }
 
     @Override
     public boolean onFragmentCreate() {
@@ -59,6 +69,16 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
         getNotificationCenter().addObserver(this, YoruSyncEngine.DID_CHANGE);
         NotificationCenter.getGlobalInstance().addObserver(this, YoruRemote.DID_CHANGE);
         return super.onFragmentCreate();
+    }
+
+    @Override
+    public void onBecomeFullyVisible() {
+        super.onBecomeFullyVisible();
+        String text = linkKey;
+        linkKey = null;
+        if (text != null) {
+            openLink(text);
+        }
     }
 
     @Override
@@ -184,13 +204,62 @@ public class YoruSyncActivity extends UniversalFragment implements NotificationC
         return false;
     }
 
+    private void openLink(String text) {
+        String off = YoruRemote.offText(YoruRemote.Feature.SYNC);
+        if (off != null) {
+            BulletinFactory.of(this).createErrorBulletin(off).show();
+            return;
+        }
+        if (!engine.accepts(text)) {
+            BulletinFactory.of(this).createErrorBulletin(getString(R.string.YoruSyncWrongKey)).show();
+            return;
+        }
+        String saved = engine.savedKey();
+        if (saved == null) {
+            warn(getString(R.string.YoruSyncWarning) + "\n\n" + getString(R.string.YoruSyncLinkWarning), () -> connectLink(text, null));
+        } else if (saved.equals(YoruSyncKey.parse(text).text())) {
+            BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.YoruSyncSameKey)).show();
+        } else {
+            confirmReplace(text, saved);
+        }
+    }
+
+    private void confirmReplace(String text, String saved) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        AlertDialog dialog = new AlertDialog.Builder(getParentActivity(), resourceProvider)
+                .setTitle(getString(R.string.YoruSyncReplaceTitle))
+                .setMessage(getString(R.string.YoruSyncReplaceInfo) + "\n\n" + getString(R.string.YoruSyncLinkWarning))
+                .setPositiveButton(getString(R.string.YoruSyncReplace), (ignored, which) -> connectLink(text, saved))
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .create();
+        showDialog(dialog);
+        dialog.redPositive();
+    }
+
+    private void connectLink(String text, String replaced) {
+        if (!Objects.equals(engine.savedKey(), replaced)) {
+            openLink(text);
+            return;
+        }
+        if (replaced != null) {
+            engine.disconnect();
+        }
+        connect(text);
+    }
+
     private void warn(Runnable next) {
+        warn(getString(R.string.YoruSyncWarning), next);
+    }
+
+    private void warn(String message, Runnable next) {
         if (getParentActivity() == null) {
             return;
         }
         showDialog(new AlertDialog.Builder(getParentActivity(), resourceProvider)
                 .setTitle(getString(R.string.YoruSyncWarningTitle))
-                .setMessage(getString(R.string.YoruSyncWarning))
+                .setMessage(message)
                 .setPositiveButton(getString(R.string.YoruSyncWarningAgree), (dialog, which) -> next.run())
                 .setNegativeButton(getString(R.string.Cancel), null)
                 .create());

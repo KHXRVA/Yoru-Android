@@ -247,6 +247,12 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="tc" />
             </intent-filter>
+            <intent-filter android:icon="${launcherIcon}" android:roundIcon="${launcherIcon}" android:priority="1">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="yoru-sync" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="org.telegram.messenger.CREATE_STICKER_PACK"/>
                 <category android:name="android.intent.category.DEFAULT"/>

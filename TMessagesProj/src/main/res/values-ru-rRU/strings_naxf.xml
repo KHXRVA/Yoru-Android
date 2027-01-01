@@ -499,6 +499,12 @@
     <string name="YoruSyncWrongKey">Ключ неверный или от другого аккаунта</string>
     <string name="YoruSyncWarningTitle">Экспериментальная функция</string>
     <string name="YoruSyncWarning">Telegram может ограничить канал или аккаунт за такое хранение данных. Вы включаете функцию на свой риск.</string>
+    <string name="YoruSyncLinkWarning">Подключайте только ключ со своего устройства: тот, у кого он есть, сможет прочитать ваши удалённые сообщения.</string>
+    <string name="YoruSyncLinkLogin">Сначала войдите в аккаунт, затем откройте ключ снова</string>
+    <string name="YoruSyncSameKey">Этот ключ уже подключён</string>
+    <string name="YoruSyncReplaceTitle">Заменить ключ?</string>
+    <string name="YoruSyncReplaceInfo">На этом устройстве уже подключён другой ключ. Оно забудет его и перестанет синхронизироваться с устройствами, где он остался.</string>
+    <string name="YoruSyncReplace">Заменить</string>
     <string name="YoruSyncWarningAgree">Согласен</string>
     <string name="StreamerMode">Режим стримера</string>
     <string name="StreamerModeInfo">Yoru не видно на скриншотах, записи экрана и трансляциях.</string>

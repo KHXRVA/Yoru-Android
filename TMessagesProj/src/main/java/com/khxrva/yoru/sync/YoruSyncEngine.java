@@ -298,6 +298,17 @@ public final class YoruSyncEngine implements NotificationCenter.NotificationCent
         return status;
     }
 
+    public boolean accepts(String text) {
+        YoruSyncKey value = YoruSyncKey.parse(text);
+        return value != null && value.accountId == UserConfig.getInstance(account).getClientUserId();
+    }
+
+    public String savedKey() {
+        long id = UserConfig.getInstance(account).getClientUserId();
+        YoruSyncKey saved = id == 0 ? null : YoruSyncKey.parse(preferences(id).getString("key", null));
+        return saved == null ? null : saved.text();
+    }
+
     public boolean connect(String text) {
         YoruSyncKey value = YoruSyncKey.parse(text);
         if (value == null || value.accountId != UserConfig.getInstance(account).getClientUserId()) {

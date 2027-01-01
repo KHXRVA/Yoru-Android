@@ -16,6 +16,8 @@ import static org.telegram.messenger.LocaleController.formatString;
 import static org.telegram.ui.Components.Premium.LimitReachedBottomSheet.TYPE_BOOSTS_FOR_USERS;
 
 import com.khxrva.yoru.YoruStreamerMode;
+import com.khxrva.yoru.sync.YoruSyncActivity;
+import com.khxrva.yoru.sync.YoruSyncLink;
 import android.Manifest;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -2375,6 +2377,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @SuppressLint("Range")
     private boolean handleIntent(Intent intent, boolean isNew, boolean restore, boolean fromPassword, Browser.Progress progress, boolean rebuildFragments, boolean openedTelegram) {
+        YoruSyncLink.hide(intent, restore);
         boolean stopped = IntentsController.dispatchBeforeIntent(intent);
         try {
             if (stopped) {
@@ -2426,6 +2429,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                 passcodeSaveIntentIsRestore = restore;
                 return false;
             }
+        }
+        final String syncKey = YoruSyncLink.take(intent);
+        if (syncKey != null && !UserConfig.getInstance(currentAccount).isClientActivated()) {
+            Toast.makeText(this, LocaleController.getString(R.string.YoruSyncLinkLogin), Toast.LENGTH_LONG).show();
         }
         boolean pushOpened = false;
         long push_user_id = 0;
@@ -4132,6 +4139,13 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                         BulletinFactory.of(fragment).createSimpleBulletin(R.raw.info, bulletinText).show();
                     }
                 }
+            } else if (syncKey != null) {
+                AndroidUtilities.runOnUIThread(() -> presentFragment(new YoruSyncActivity(syncKey), getActionBarLayout().getLastFragment() instanceof YoruSyncActivity, false));
+                if (AndroidUtilities.isTablet()) {
+                    actionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
+                    rightActionBarLayout.rebuildFragments(INavigationLayout.REBUILD_FLAG_REBUILD_LAST);
+                }
+                pushOpened = true;
             } else if (open_settings != 0) {
                 BaseFragment fragment;
                 boolean closePrevious = false;
