@@ -1,0 +1,37 @@
+// Generated from the TL scheme by generateTlMethods, do not edit.
+
+package org.telegram.tlgen;
+
+import org.telegram.tgnet.InputSerializedData;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.Vector;
+
+final class TLGen_ChatFull_chatFull_layer121 extends TLGen_ChatFull_chatFull {
+    public static final int constructor = 0x1b7c9db3;
+
+    @Override
+    public void readParams(InputSerializedData stream, boolean exception) {
+        flags = stream.readInt32(exception);
+        flags &= ~(FLAG_12 | FLAG_14 | FLAG_15 | FLAG_16 | FLAG_17 | FLAG_18 | FLAG_19 | FLAG_20 | FLAG_21);
+        flags |= FLAG_13;
+        can_set_username = hasFlag(flags, FLAG_7);
+        has_scheduled = hasFlag(flags, FLAG_8);
+        id = stream.readInt32(exception);
+        about = stream.readString(exception);
+        participants = TLGen_ChatParticipants.TLdeserialize(stream, stream.readInt32(exception), exception);
+        if (hasFlag(flags, FLAG_2)) {
+            chat_photo = TLRPC.Photo.TLdeserialize(stream, stream.readInt32(exception), exception);
+        }
+        notify_settings = TLGen_PeerNotifySettings.TLdeserialize(stream, stream.readInt32(exception), exception);
+        exported_invite = TLGen_ExportedChatInvite.TLdeserialize(stream, stream.readInt32(exception), exception);
+        if (hasFlag(flags, FLAG_3)) {
+            bot_info = Vector.deserialize(stream, TLGen_BotInfo::TLdeserialize, exception);
+        }
+        if (hasFlag(flags, FLAG_6)) {
+            pinned_msg_id = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_11)) {
+            folder_id = stream.readInt32(exception);
+        }
+    }
+}

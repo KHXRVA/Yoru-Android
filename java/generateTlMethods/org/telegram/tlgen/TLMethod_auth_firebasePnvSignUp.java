@@ -1,0 +1,35 @@
+// Generated from the TL scheme by generateTlMethods, do not edit.
+
+package org.telegram.tlgen;
+
+import org.telegram.tgnet.InputSerializedData;
+import org.telegram.tgnet.OutputSerializedData;
+import org.telegram.tgnet.TLMethod;
+
+public final class TLMethod_auth_firebasePnvSignUp extends TLMethod<TLGen_auth_Authorization> {
+    public static final int constructor = 0x783f6b56;
+
+    private int flags;
+    public boolean no_joined_notifications;
+    public String first_name;
+    public String last_name;
+
+    @Override
+    public String getName() {
+        return "auth.firebasePnvSignUp";
+    }
+
+    @Override
+    public TLGen_auth_Authorization deserializeResponseT(InputSerializedData stream, int constructor, boolean exception) {
+        return TLGen_auth_Authorization.TLdeserialize(stream, constructor, exception);
+    }
+
+    @Override
+    public void serializeToStream(OutputSerializedData stream) {
+        stream.writeInt32(constructor);
+        flags = setFlag(flags, FLAG_0, no_joined_notifications);
+        stream.writeInt32(flags);
+        stream.writeString(first_name);
+        stream.writeString(last_name);
+    }
+}

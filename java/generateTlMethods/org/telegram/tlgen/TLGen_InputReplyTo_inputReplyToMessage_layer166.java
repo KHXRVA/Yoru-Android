@@ -1,0 +1,30 @@
+// Generated from the TL scheme by generateTlMethods, do not edit.
+
+package org.telegram.tlgen;
+
+import org.telegram.tgnet.InputSerializedData;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.Vector;
+
+final class TLGen_InputReplyTo_inputReplyToMessage_layer166 extends TLGen_InputReplyTo_inputReplyToMessage {
+    public static final int constructor = 0x73ec805;
+
+    @Override
+    public void readParams(InputSerializedData stream, boolean exception) {
+        flags = stream.readInt32(exception);
+        flags &= ~(FLAG_4 | FLAG_5 | FLAG_6 | FLAG_7 | FLAG_8);
+        reply_to_msg_id = stream.readInt32(exception);
+        if (hasFlag(flags, FLAG_0)) {
+            top_msg_id = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_1)) {
+            reply_to_peer_id = TLGen_InputPeer.TLdeserialize(stream, stream.readInt32(exception), exception);
+        }
+        if (hasFlag(flags, FLAG_2)) {
+            quote_text = stream.readString(exception);
+        }
+        if (hasFlag(flags, FLAG_3)) {
+            quote_entities = Vector.deserialize(stream, TLRPC.MessageEntity::TLdeserialize, exception);
+        }
+    }
+}

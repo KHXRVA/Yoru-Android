@@ -1,0 +1,25 @@
+// Generated from the TL scheme by generateTlMethods, do not edit.
+
+package org.telegram.tlgen;
+
+import org.telegram.tgnet.InputSerializedData;
+import org.telegram.tgnet.TLObject;
+
+public abstract class TLGen_AiComposeTone extends TLObject {
+    public String title;
+    public long emoji_id;
+
+    public static TLGen_AiComposeTone TLdeserialize(InputSerializedData stream, int constructor, boolean exception) {
+        return TLdeserialize("AiComposeTone", fromConstructor(constructor), stream, constructor, exception);
+    }
+
+    private static TLGen_AiComposeTone fromConstructor(int constructor) {
+        switch (constructor) {
+            case TLGen_AiComposeTone_aiComposeTone.constructor:
+                return new TLGen_AiComposeTone_aiComposeTone();
+            case TLGen_AiComposeTone_aiComposeToneDefault.constructor:
+                return new TLGen_AiComposeTone_aiComposeToneDefault();
+        }
+        return null;
+    }
+}

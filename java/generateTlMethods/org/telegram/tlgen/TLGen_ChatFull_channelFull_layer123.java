@@ -1,0 +1,84 @@
+// Generated from the TL scheme by generateTlMethods, do not edit.
+
+package org.telegram.tlgen;
+
+import org.telegram.tgnet.InputSerializedData;
+import org.telegram.tgnet.TLRPC;
+import org.telegram.tgnet.Vector;
+
+final class TLGen_ChatFull_channelFull_layer123 extends TLGen_ChatFull_channelFull {
+    public static final int constructor = 0x7a7de4f7;
+
+    @Override
+    public void readParams(InputSerializedData stream, boolean exception) {
+        flags = stream.readInt32(exception);
+        flags &= ~(FLAG_24 | FLAG_25 | FLAG_26 | FLAG_27 | FLAG_28 | FLAG_29 | FLAG_30);
+        can_view_participants = hasFlag(flags, FLAG_3);
+        can_set_username = hasFlag(flags, FLAG_6);
+        can_set_stickers = hasFlag(flags, FLAG_7);
+        hidden_prehistory = hasFlag(flags, FLAG_10);
+        can_set_location = hasFlag(flags, FLAG_16);
+        has_scheduled = hasFlag(flags, FLAG_19);
+        can_view_stats = hasFlag(flags, FLAG_20);
+        blocked = hasFlag(flags, FLAG_22);
+        id = stream.readInt32(exception);
+        about = stream.readString(exception);
+        if (hasFlag(flags, FLAG_0)) {
+            participants_count = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_1)) {
+            admins_count = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_2)) {
+            kicked_count = stream.readInt32(exception);
+            banned_count = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_13)) {
+            online_count = stream.readInt32(exception);
+        }
+        read_inbox_max_id = stream.readInt32(exception);
+        read_outbox_max_id = stream.readInt32(exception);
+        unread_count = stream.readInt32(exception);
+        chat_photo = TLRPC.Photo.TLdeserialize(stream, stream.readInt32(exception), exception);
+        notify_settings = TLGen_PeerNotifySettings.TLdeserialize(stream, stream.readInt32(exception), exception);
+        if (hasFlag(flags, FLAG_23)) {
+            exported_invite = TLGen_ExportedChatInvite.TLdeserialize(stream, stream.readInt32(exception), exception);
+        }
+        bot_info = Vector.deserialize(stream, TLGen_BotInfo::TLdeserialize, exception);
+        if (hasFlag(flags, FLAG_4)) {
+            migrated_from_chat_id = stream.readInt32(exception);
+            migrated_from_max_id = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_5)) {
+            pinned_msg_id = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_8)) {
+            stickerset = TLRPC.StickerSet.TLdeserialize(stream, stream.readInt32(exception), exception);
+        }
+        if (hasFlag(flags, FLAG_9)) {
+            available_min_id = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_11)) {
+            folder_id = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_14)) {
+            linked_chat_id = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_15)) {
+            location = TLGen_ChannelLocation.TLdeserialize(stream, stream.readInt32(exception), exception);
+        }
+        if (hasFlag(flags, FLAG_17)) {
+            slowmode_seconds = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_18)) {
+            slowmode_next_send_date = stream.readInt32(exception);
+        }
+        if (hasFlag(flags, FLAG_12)) {
+            stats_dc = stream.readInt32(exception);
+        }
+        pts = stream.readInt32(exception);
+        if (hasFlag(flags, FLAG_21)) {
+            call = TLGen_InputGroupCall.TLdeserialize(stream, stream.readInt32(exception), exception);
+        }
+    }
+}

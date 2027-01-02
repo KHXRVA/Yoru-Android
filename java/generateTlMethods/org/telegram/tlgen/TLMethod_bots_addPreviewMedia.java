@@ -1,0 +1,34 @@
+// Generated from the TL scheme by generateTlMethods, do not edit.
+
+package org.telegram.tlgen;
+
+import org.telegram.tgnet.InputSerializedData;
+import org.telegram.tgnet.OutputSerializedData;
+import org.telegram.tgnet.TLMethod;
+import org.telegram.tgnet.TLRPC;
+
+public final class TLMethod_bots_addPreviewMedia extends TLMethod<TLGen_BotPreviewMedia> {
+    public static final int constructor = 0x17aeb75a;
+
+    public TLGen_InputUser bot;
+    public String lang_code;
+    public TLRPC.InputMedia media;
+
+    @Override
+    public String getName() {
+        return "bots.addPreviewMedia";
+    }
+
+    @Override
+    public TLGen_BotPreviewMedia deserializeResponseT(InputSerializedData stream, int constructor, boolean exception) {
+        return TLGen_BotPreviewMedia.TLdeserialize(stream, constructor, exception);
+    }
+
+    @Override
+    public void serializeToStream(OutputSerializedData stream) {
+        stream.writeInt32(constructor);
+        bot.serializeToStream(stream);
+        stream.writeString(lang_code);
+        media.serializeToStream(stream);
+    }
+}
