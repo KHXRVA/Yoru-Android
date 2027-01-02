@@ -339,6 +339,7 @@ public class PluginCell extends FrameLayout implements NotificationCenter.Notifi
         }
         trustView.setCompoundDrawablesRelative(icon, null, null, null);
         trustView.setText(plugin.getTrustText());
+        trustView.setVisibility(trust == YoruPluginTrust.UNKNOWN ? GONE : VISIBLE);
         trustView.setTextColor(Theme.getColor(danger ? Theme.key_text_RedRegular : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
         checkBox.setAlpha(plugin.mayRun() ? 1.0f : 0.5f);
     }

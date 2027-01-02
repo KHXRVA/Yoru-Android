@@ -204,36 +204,38 @@ public class InstallPluginBottomSheet extends BottomSheetWithRecyclerListView {
 
         final YoruPluginTrust trust = validationResult.plugin.getTrust();
         final boolean allowed = validationResult.plugin.mayInstall();
-        final int trustColor = Theme.getColor(!allowed ? Theme.key_text_RedRegular : trust == YoruPluginTrust.VERIFIED ? Theme.key_windowBackgroundWhiteBlackText : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider);
-        final LinearLayout trustBadge = new LinearLayout(activity);
-        trustBadge.setOrientation(LinearLayout.HORIZONTAL);
-        trustBadge.setGravity(Gravity.CENTER);
-        trustBadge.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(20), AndroidUtilities.multiplyAlphaComponent(trustColor, 26f / 255f)));
-        trustBadge.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(6), AndroidUtilities.dp(16), AndroidUtilities.dp(6));
-        ImageView trustIcon = new ImageView(activity);
-        if (trust == YoruPluginTrust.VERIFIED) {
-            trustIcon.setImageDrawable(YoruBadgeDrawable.verified(activity));
-        } else {
-            trustIcon.setImageResource(R.drawable.filled_unknown);
-            trustIcon.setColorFilter(trustColor);
-        }
-        trustBadge.addView(trustIcon, LayoutHelper.createLinear(16, 16, Gravity.CENTER_VERTICAL, 0, 0, 6, 0));
-        TextView trustText = new TextView(activity);
-        trustText.setTextColor(trustColor);
-        trustText.setTypeface(AndroidUtilities.regular());
-        trustText.setTextSize(1, 13);
-        trustText.setText(YoruRemote.trustTitle(trust));
-        trustBadge.addView(trustText, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
-        content.addView(trustBadge, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 12, 0, 0));
-        String trustAbout = YoruRemote.trustAbout(trust, validationResult.plugin.getHash());
-        if (!trustAbout.isEmpty()) {
-            TextView trustAboutView = new TextView(activity);
-            trustAboutView.setGravity(Gravity.CENTER_HORIZONTAL);
-            trustAboutView.setTextColor(trustColor);
-            trustAboutView.setTypeface(AndroidUtilities.regular());
-            trustAboutView.setTextSize(1, 13);
-            trustAboutView.setText(trustAbout);
-            content.addView(trustAboutView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 32, 6, 32, 0));
+        if (trust != YoruPluginTrust.UNKNOWN) {
+            final int trustColor = Theme.getColor(!allowed ? Theme.key_text_RedRegular : Theme.key_windowBackgroundWhiteBlackText, resourcesProvider);
+            final LinearLayout trustBadge = new LinearLayout(activity);
+            trustBadge.setOrientation(LinearLayout.HORIZONTAL);
+            trustBadge.setGravity(Gravity.CENTER);
+            trustBadge.setBackground(Theme.createRoundRectDrawable(AndroidUtilities.dp(20), AndroidUtilities.multiplyAlphaComponent(trustColor, 26f / 255f)));
+            trustBadge.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(6), AndroidUtilities.dp(16), AndroidUtilities.dp(6));
+            ImageView trustIcon = new ImageView(activity);
+            if (trust == YoruPluginTrust.VERIFIED) {
+                trustIcon.setImageDrawable(YoruBadgeDrawable.verified(activity));
+            } else {
+                trustIcon.setImageResource(R.drawable.filled_unknown);
+                trustIcon.setColorFilter(trustColor);
+            }
+            trustBadge.addView(trustIcon, LayoutHelper.createLinear(16, 16, Gravity.CENTER_VERTICAL, 0, 0, 6, 0));
+            TextView trustText = new TextView(activity);
+            trustText.setTextColor(trustColor);
+            trustText.setTypeface(AndroidUtilities.regular());
+            trustText.setTextSize(1, 13);
+            trustText.setText(YoruRemote.trustTitle(trust));
+            trustBadge.addView(trustText, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
+            content.addView(trustBadge, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 12, 0, 0));
+            String trustAbout = YoruRemote.trustAbout(trust, validationResult.plugin.getHash());
+            if (!trustAbout.isEmpty()) {
+                TextView trustAboutView = new TextView(activity);
+                trustAboutView.setGravity(Gravity.CENTER_HORIZONTAL);
+                trustAboutView.setTextColor(trustColor);
+                trustAboutView.setTypeface(AndroidUtilities.regular());
+                trustAboutView.setTextSize(1, 13);
+                trustAboutView.setText(trustAbout);
+                content.addView(trustAboutView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 32, 6, 32, 0));
+            }
         }
         rows.add(root);
 

@@ -207,21 +207,19 @@ public final class YoruRemote {
             case BLOCKED:
                 return getString(R.string.YoruPluginBlocked);
             default:
-                return getString(R.string.YoruPluginUnknown);
+                return "";
         }
     }
 
     public static String trustAbout(YoruPluginTrust trust, String hash) {
         YoruRemoteConfig config = YoruRemote.config;
         switch (trust) {
-            case VERIFIED:
-                return "";
             case IMPOSTOR:
                 return getString(R.string.YoruPluginImpostorAbout);
             case BLOCKED:
                 return config == null ? "" : config.blockedText(hash, isRussian());
             default:
-                return getString(R.string.YoruPluginUnknownAbout);
+                return "";
         }
     }
 

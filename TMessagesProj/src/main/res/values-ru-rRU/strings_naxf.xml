@@ -453,7 +453,7 @@
     <string name="YoruRemoteOff">Временно отключено: чиним ошибку. Ваш выбор сохранён.</string>
     <string name="YoruRemoteVersion">Вышла Yoru {name}</string>
     <string name="PluginsDisclaimerTitle">Плагины на ваш риск</string>
-    <string name="PluginsDisclaimerText">Плагины пишут сторонние люди. Yoru их не проверяет, не модерирует и не отвечает за последствия: блокировку аккаунта, потерю данных или денег.\n\nПлагин получает полный доступ к приложению и аккаунту. Устанавливайте только то, чему доверяете.\n\nЕсли приложение упадёт из-за плагина, при следующем запуске он выключится.</string>
+    <string name="PluginsDisclaimerText">Плагины пишут сторонние люди. Вручную проверены только плагины с отметкой «Проверено Yoru». Yoru не отвечает за последствия: блокировку аккаунта, потерю данных или денег.\n\nПлагин получает полный доступ к приложению и аккаунту. Устанавливайте только то, чему доверяете.\n\nЕсли приложение упадёт из-за плагина, при следующем запуске он выключится.</string>
     <string name="PluginsDisclaimerAgree">Беру ответственность на себя</string>
     <string name="HideJoinMessages">Скрывать сообщения о вступлении в группах</string>
     <string name="FullFilenames">Полные названия файлов</string>
@@ -498,7 +498,7 @@
     <string name="YoruSyncConnected">Подключено</string>
     <string name="YoruSyncWrongKey">Ключ неверный или от другого аккаунта</string>
     <string name="YoruSyncWarningTitle">Экспериментальная функция</string>
-    <string name="YoruSyncWarning">Telegram может ограничить канал или аккаунт за такое хранение данных. Вы включаете функцию на свой риск.</string>
+    <string name="YoruSyncWarning">Это экспериментальная функция. Telegram может ограничить канал или аккаунт, а часть сообщений может не дойти. Yoru за это не отвечает: используйте на свой страх и риск.</string>
     <string name="YoruSyncLinkWarning">Подключайте только ключ со своего устройства: тот, у кого он есть, сможет прочитать ваши удалённые сообщения.</string>
     <string name="YoruSyncLinkLogin">Сначала войдите в аккаунт, затем откройте ключ снова</string>
     <string name="YoruSyncSameKey">Этот ключ уже подключён</string>
@@ -559,8 +559,6 @@
     <string name="YoruShotCards">Карточки</string>
     <string name="YoruShotCode">Окно кода</string>
     <string name="YoruPluginVerified">Проверено Yoru</string>
-    <string name="YoruPluginUnknown">Не проверено Yoru</string>
-    <string name="YoruPluginUnknownAbout">имя автора указал сам плагин</string>
     <string name="YoruPluginImpostor">Выдаёт себя за Yoru</string>
     <string name="YoruPluginImpostorAbout">с именем Yoru можно ставить только одобренные плагины, а этот файл не одобрен</string>
     <string name="YoruPluginBlocked">Заблокирован Yoru</string>
