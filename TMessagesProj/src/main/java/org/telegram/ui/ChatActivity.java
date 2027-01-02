@@ -2238,6 +2238,7 @@ public class ChatActivity extends BaseFragment implements
         if (isInsideContainer) {
             return;
         }
+        final ArrayList<MessageObject> messages = chatAdapter.getMessages();
         int indexOfMessage = position - chatAdapter.messagesStartRow;
         if (indexOfMessage < 0 || indexOfMessage >= messages.size()) {
             return;
@@ -2290,7 +2291,8 @@ public class ChatActivity extends BaseFragment implements
                 int i = position - chatAdapter.messagesStartRow;
                 if (i >= 0 && i < messages.size()) {
                     MessageObject messageObject = messages.get(i);
-                    if (messageObject.contentType == ChatItemType.MESSAGE) {
+                    if (!isHiddenChatRow(messageObject) && messageObject.contentType == ChatItemType.MESSAGE
+                            && !isFilteredOutOfChat(messageObject)) {
                         if (!unselect && alreadySelectedMessagesIds.get(messageObject.getId(), null) == null) {
                             return true;
                         }
@@ -2311,7 +2313,8 @@ public class ChatActivity extends BaseFragment implements
                         MessageObject.GroupedMessages groupedMessages = groupedMessagesMap.get(messageObject.getGroupId());
                         if (groupedMessages != null) {
                             MessageObject messageObject1 = groupedMessages.messages.get(selectionTop ? 0 : groupedMessages.messages.size() - 1);
-                            return chatAdapter.messagesStartRow + messages.indexOf(messageObject1);
+                            int edge = messages.indexOf(messageObject1);
+                            if (edge >= 0) return chatAdapter.messagesStartRow + edge;
                         }
                     }
                 }
@@ -22548,6 +22551,10 @@ public class ChatActivity extends BaseFragment implements
         return AyuFilter.shouldHideFilteredMessage(primary != null ? primary : message, group);
     }
 
+    private boolean isVisibleAlbumMember(MessageObject message) {
+        return !isHiddenChatRow(message) && !isFilteredOutOfChat(message);
+    }
+
     private boolean canSelectBetween(MessageObject message, int begin, int end) {
         if (isHiddenChatRow(message)) {
             return false;
@@ -22607,24 +22614,22 @@ public class ChatActivity extends BaseFragment implements
                 boolean hasUnselected = false;
                 MessageObject.GroupedMessages groupedMessages = groupedMessagesMap.get(messageObject.getGroupId());
                 if (groupedMessages != null) {
-                    int lastNum = 0;
-                    for (int a = 0; a < groupedMessages.messages.size(); a++) {
-                        MessageObject message = groupedMessages.messages.get(a);
+                    ArrayList<MessageObject> visible = new ArrayList<>();
+                    for (MessageObject message : groupedMessages.messages) {
+                        if (!isVisibleAlbumMember(message)) continue;
+                        visible.add(message);
                         if (selectedMessagesIds[index].indexOfKey(message.getId()) < 0) {
                             hasUnselected = true;
-                            lastNum = a;
                         }
                     }
-
-                    for (int a = 0; a < groupedMessages.messages.size(); a++) {
-                        MessageObject message = groupedMessages.messages.get(a);
-                        if (hasUnselected) {
-                            if (selectedMessagesIds[index].indexOfKey(message.getId()) < 0) {
-                                addToSelectedMessages(message, false, a == lastNum);
-                            }
-                        } else {
-                            addToSelectedMessages(message, false, a == groupedMessages.messages.size() - 1);
+                    if (hasUnselected) {
+                        for (int a = visible.size() - 1; a >= 0; a--) {
+                            if (selectedMessagesIds[index].indexOfKey(visible.get(a).getId()) >= 0) visible.remove(a);
                         }
+                    }
+                    for (int a = 0; a < visible.size(); a++) {
+                        MessageObject message = visible.get(a);
+                        addToSelectedMessages(message, false, a == visible.size() - 1);
 
                         if (!TextUtils.isEmpty(message.caption)) {
                             showTextSelectionHint(messageObject);
@@ -24901,31 +24906,6 @@ public class ChatActivity extends BaseFragment implements
                                 groupedMessages = null;
                             }
                         }
-                        scrollToMessagePosition = -10000;
-                        scrolledToUnread = true;
-                        newRowsCount++;
-                    }
-                } else if ((load_type == 3 || load_type == 4) && (startLoadFromMessageId < 0 && messageId == startLoadFromMessageId || startLoadFromMessageId > 0 && messageId > 0 && messageId <= startLoadFromMessageId) && !fakePostponedScroll) {
-                    final Integer taskId = highlightTaskId;
-                    final byte[] pollOptionId = highlightPollOptionId;
-                    removeSelectedMessageHighlight();
-                    if (needSelectFromMessageId && messageId == startLoadFromMessageId) {
-                        highlightMessageId = messageId;
-                        highlightTaskId = taskId;
-                        highlightPollOptionId = pollOptionId;
-                    }
-                    if (showScrollToMessageError && messageId != startLoadFromMessageId) {
-                        if (!AyuMessagesController.getInstance().isAyuDeletedMessageId(currentUserId, dialog_id, startLoadFromMessageId)) {
-                            BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.MessageNotFound), themeDelegate).show();
-                        }
-                    }
-                    scrollToMessage = obj;
-                    if (postponedScroll) {
-                        postponedScrollMessageId = scrollToMessage.getId();
-                    }
-                    startLoadFromMessageId = 0;
-                    if (scrollToMessagePosition == -10000) {
-                        scrollToMessagePosition = -9000;
                     }
                 }
                 if (groupedMessages == null) {
@@ -25064,7 +25044,8 @@ public class ChatActivity extends BaseFragment implements
                     highlightTaskId = taskId;
                     highlightPollOptionId = pollOptionId;
                 }
-                if (showScrollToMessageError && messageId != startLoadFromMessageId) {
+                if (showScrollToMessageError && messageId != startLoadFromMessageId
+                        && !AyuMessagesController.getInstance().isAyuDeletedMessageId(currentUserId, dialog_id, startLoadFromMessageId)) {
                     BulletinFactory.of(this).createErrorBulletin(LocaleController.getString(R.string.MessageNotFound), themeDelegate).show();
                 }
                 scrollToMessage = obj;
@@ -41566,20 +41547,17 @@ public class ChatActivity extends BaseFragment implements
 
     private void setCellSelectionBackground(MessageObject message, ChatMessageCell messageCell, int idx, boolean animated) {
         MessageObject.GroupedMessages groupedMessages = getValidGroupedMessage(message);
+        boolean allVisibleSelected = true;
         if (groupedMessages != null) {
-            boolean hasUnselected = false;
-            for (int a = 0; a < groupedMessages.messages.size(); a++) {
-                if (selectedMessagesIds[idx].indexOfKey(groupedMessages.messages.get(a).getId()) < 0) {
-                    hasUnselected = true;
+            for (MessageObject member : groupedMessages.messages) {
+                if (member != null && selectedMessagesIds[idx].indexOfKey(member.getId()) < 0 && isVisibleAlbumMember(member)) {
+                    allVisibleSelected = false;
                     break;
                 }
             }
-            if (!hasUnselected) {
-                groupedMessages = null;
-            }
         }
-        messageCell.setDrawSelectionBackground(groupedMessages == null);
-        messageCell.setChecked(true, groupedMessages == null, animated);
+        messageCell.setDrawSelectionBackground(allVisibleSelected);
+        messageCell.setChecked(true, allVisibleSelected, animated);
     }
 
     private void openClickableLink(CharacterStyle url, String str, boolean longPress, final ChatMessageCell cell, final MessageObject messageObject, boolean forceNoIV) {

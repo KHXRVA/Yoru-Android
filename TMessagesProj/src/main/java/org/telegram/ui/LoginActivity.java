@@ -9334,9 +9334,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
         backButtonFilterColor = applyColorFilter(backButtonView, Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), backButtonFilterColor, PorterDuff.Mode.SRC_ATOP);
         backButtonSelectorColor = applySelectorBackground(backButtonView, Theme.getColor(Theme.key_listSelector), backButtonSelectorColor, Theme.RIPPLE_MASK_CIRCLE_20DP);
 
-        // proxyDrawable.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText), PorterDuff.Mode.SRC_IN));
-        // proxyButtonView.setBackground(Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector)));
-
         moreButtonView.setIconColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
         moreButtonView.setBackground(Theme.createSelectorDrawable(Theme.getColor(Theme.key_listSelector)));
 
@@ -9383,7 +9380,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
     @Override
     public void onThemeColorsChanged() {
         try {
-            if (fragmentView == null || backButtonView == null || proxyDrawable == null || proxyButtonView == null || radialProgressView == null
+            if (fragmentView == null || backButtonView == null || moreButtonView == null || radialProgressView == null
                     || floatingButton == null || floatingButtonIcon == null || keyboardView == null) {
                 return;
             }

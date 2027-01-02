@@ -936,7 +936,7 @@ public class CanaryRegressionTest {
         });
     }
 
-    private static <T> T storage(Callable<T> action) throws Exception {
+    static <T> T storage(Callable<T> action) throws Exception {
         FutureTask<T> task = new FutureTask<>(action);
         MessagesStorage.getInstance(0).getStorageQueue().postRunnable(task);
         return task.get(20, TimeUnit.SECONDS);
@@ -1440,6 +1440,54 @@ public class CanaryRegressionTest {
     }
 
     @Test
+    public void allSelectionPreferenceCombinationsKeepSingleAndRangeActionsReachable() throws Exception {
+        onUi(() -> {
+            ConfigItem[] prefs = {NaConfig.INSTANCE.getActionBarButtonReply(), NaConfig.INSTANCE.getActionBarButtonEdit(),
+                    NaConfig.INSTANCE.getActionBarButtonCopy(), NaConfig.INSTANCE.getActionBarButtonForward(),
+                    NaConfig.INSTANCE.getActionBarButtonSelectBetween()};
+            boolean[] original = new boolean[prefs.length];
+            for (int i = 0; i < prefs.length; ++i) original[i] = prefs[i].Bool();
+            try {
+                for (int mask = 0; mask < (1 << prefs.length); ++mask) {
+                    String context = "selection preferences " + mask;
+                    for (int i = 0; i < prefs.length; ++i) {
+                        boolean value = (mask & (1 << i)) != 0;
+                        if (prefs[i].Bool() != value) prefs[i].changed(value);
+                        assertEquals(context, value, prefs[i].Bool());
+                    }
+                    SelectionChat chat = new SelectionChat();
+                    for (int id = 103; id >= 101; --id) {
+                        TLRPC.TL_message row = chat.row(id, 900202);
+                        row.out = true;
+                        row.date = ConnectionsManager.getInstance(0).getCurrentTime();
+                        chat.messages.add(new MessageObject(0, row, false, false));
+                    }
+                    chat.toggle(chat.messages.get(0));
+                    ItemOptions one = chat.options();
+                    assertEquals(context, prefs[0].Bool(), findOption(one, R.string.Reply) != null);
+                    ArrayList<String> bar = chat.toolbar(true);
+                    assertEquals(context, prefs[1].Bool(), bar.contains("edit"));
+                    assertEquals(context, !prefs[1].Bool(), findOption(one, R.string.Edit) != null);
+                    assertEquals(context, prefs[2].Bool(), bar.contains("copy"));
+                    assertEquals(context, !prefs[2].Bool(), findOption(one, R.string.Copy) != null);
+                    assertEquals(context, prefs[3].Bool(), bar.contains("forward"));
+                    assertEquals(context, !prefs[3].Bool(), findOption(one, R.string.Forward) != null);
+                    assertNull(context, findOption(one, R.string.SelectBetween));
+                    chat.toggle(chat.messages.get(2));
+                    ItemOptions pair = chat.options();
+                    assertNull(context, findOption(pair, R.string.Reply));
+                    assertNull(context, findOption(pair, R.string.Edit));
+                    assertFalse(context, chat.toolbar(true).contains("edit"));
+                    assertEquals(context, prefs[4].Bool(), findOption(pair, R.string.SelectBetween) != null);
+                }
+            } finally {
+                for (int i = 0; i < prefs.length; ++i) prefs[i].changed(original[i]);
+            }
+            return null;
+        });
+    }
+
+    @Test
     public void fileShareShortcutOnlyAppearsForEligibleVoiceAndRoundMessages() throws Exception {
         onUi(() -> {
             for (String kind : new String[]{"voice", "round"}) {
@@ -1847,7 +1895,7 @@ public class CanaryRegressionTest {
         };
     }
 
-    private static INavigationLayout attachStack(BaseFragment page) {
+    static INavigationLayout attachStack(BaseFragment page) {
         INavigationLayout stack = INavigationLayout.newLayout(activity, false);
         stack.setFragmentStack(new ArrayList<>());
         activity.addContentView(stack.getView(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -1860,7 +1908,7 @@ public class CanaryRegressionTest {
         }
     }
 
-    private static void removeStack(INavigationLayout stack) {
+    static void removeStack(INavigationLayout stack) {
         try {
             stack.removeAllFragments();
         } finally {
@@ -2372,7 +2420,7 @@ public class CanaryRegressionTest {
         }
     }
 
-    private static void awaitStableFrames(String label, BooleanSupplier ready) throws Exception {
+    static void awaitStableFrames(String label, BooleanSupplier ready) throws Exception {
         CompletableFuture<Void> settled = new CompletableFuture<>();
         long deadline = SystemClock.uptimeMillis() + 10000;
         onUi(() -> {
