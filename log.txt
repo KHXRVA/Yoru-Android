@@ -1,0 +1,85 @@
+run 14 024f0fa094f6bfd6711a991a8fff371aca400a98 success
+522:BUILD SUCCESSFUL in 3m 21s
+523-289 actionable tasks: 103 executed, 186 from cache
+524-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
+----
+/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/res/values/strings.xml:10290:4: Multiple substitutions specified in non-positional format of string resource string/SuggestionAgreementReachedUser3TON. Did you mean to add the formatted="false" attribute?
+/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/res/values/strings.xml:10295:4: Multiple substitutions specified in non-positional format of string resource string/SuggestionAgreementReachedUser4Stars. Did you mean to add the formatted="false" attribute?
+/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/res/values/strings.xml:10235:4: Multiple substitutions specified in non-positional format of string resource string/SuggestionAgreementReachedUser4TON. Did you mean to add the formatted="false" attribute?
+/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/res/values/strings.xml:7383:4: Multiple substitutions specified in non-positional format of string resource string/UnconfirmedAuthMultipleFrom_one. Did you mean to add the formatted="false" attribute?
+/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/res/values/strings.xml:7380:4: Multiple substitutions specified in non-positional format of string resource string/UnconfirmedAuthMultipleFrom_other. Did you mean to add the formatted="false" attribute?
+/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/res/values-ru-rRU/strings_neko.xml:153:4: Multiple substitutions specified in non-positional format of string resource string/CloudConfigSyncDate. Did you mean to add the formatted="false" attribute?
+/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/res/values-zh-rCN/strings_neko.xml:156:4: Multiple substitutions specified in non-positional format of string resource string/CloudConfigSyncDate. Did you mean to add the formatted="false" attribute?
+/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/res/values-uk/strings_neko.xml:157:4: Multiple substitutions specified in non-positional format of string resource string/CloudConfigSyncDate. Did you mean to add the formatted="false" attribute?
+
+> Task :TMessagesProj:processNormalStagingManifestForPackage
+> Task :TMessagesProj:preNormalStagingUnitTestBuild UP-TO-DATE
+> Task :TMessagesProj:javaPreCompileNormalStagingUnitTest FROM-CACHE
+> Task :TMessagesProj:generateNormalStagingRFile
+
+> Task :TMessagesProj:processNormalStagingResources
+=== :TMessagesProj:processNormalStagingResources ===
+AAPT additional parameters:
+  --stable-ids
+  /home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/build/generated/telegramStrings/normalStaging/stable-ids.txt
+
+warn: removing resource com.khxrva.yoru:string/ColoredBackgroundNotice without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsHideContacts without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsHideTitles without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsSettingsHeader without required default value.
+warn: removing resource com.khxrva.yoru:string/NowPlayingLocalOnlyInfo without required default value.
+
+warn: removing resource com.khxrva.yoru:string/ColoredBackgroundNotice without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsHideContacts without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsHideTitles without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsSettingsHeader without required default value.
+warn: removing resource com.khxrva.yoru:string/NowPlayingLocalOnlyInfo without required default value.
+
+warn: removing resource com.khxrva.yoru:string/ColoredBackgroundNotice without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsHideContacts without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsHideTitles without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsSettingsHeader without required default value.
+warn: removing resource com.khxrva.yoru:string/NowPlayingLocalOnlyInfo without required default value.
+
+warn: removing resource com.khxrva.yoru:string/ColoredBackgroundNotice without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsHideContacts without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsHideTitles without required default value.
+warn: removing resource com.khxrva.yoru:string/MainTabsSettingsHeader without required default value.
+warn: removing resource com.khxrva.yoru:string/NowPlayingLocalOnlyInfo without required default value.
+
+
+> Task :TMessagesProj:compileNormalStagingKotlin
+w: file:///home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/java/tw/nekomimi/nekogram/translate/Translator.kt:37:13 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/java/tw/nekomimi/nekogram/translate/Translator.kt:39:13 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/main/kotlin/xyz/nextalone/nagram/ui/folders/FoldersHelper.kt:251:57 'static field navigationBarHeight: Int' is deprecated. Deprecated in Java.
+
+> Task :TMessagesProj:compileNormalStagingJavaWithJavac
+warning: unknown enum constant Level.FULL
+  reason: class file for com.google.j2objc.annotations.ReflectionSupport$Level not found
+warning: unknown enum constant Level.FULL
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+2 warnings
+
+> Task :TMessagesProj:compressNormalStagingJavaRes FROM-CACHE
+> Task :TMessagesProj:bundleNormalStagingClassesToRuntimeJar
+> Task :TMessagesProj:bundleNormalStagingClassesToCompileJar
+> Task :TMessagesProj:compileNormalStagingUnitTestKotlin NO-SOURCE
+> Task :TMessagesProj:compileNormalStagingUnitTestJavaWithJavac
+> Task :TMessagesProj:compressNormalStagingUnitTestJavaRes FROM-CACHE
+> Task :TMessagesProj:extractNormalStagingUnitTestJavaRes
+> Task :TMessagesProj:testNormalStagingUnitTest
+
+[Incubating] Problems report is available at: file:///home/runner/work/Yoru-Android/Yoru-Android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 3m 21s
+289 actionable tasks: 103 executed, 186 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
