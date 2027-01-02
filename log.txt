@@ -1,0 +1,140 @@
+run 14 024f0fa094f6bfd6711a991a8fff371aca400a98 success
+total 620556
+drwxr-xr-x  2 runner runner      4096 Jan  2 01:45 .
+drwxr-xr-x 17 runner runner      4096 Jan  2 01:45 ..
+-rw-r--r--  1 runner runner  88561641 Jan  2 01:45 Yoru-13.5.0-024f0fa-normal-arm64-v8a-1798853569.apk
+-rw-r--r--  1 runner runner  87345991 Jan  2 01:45 Yoru-13.5.0-024f0fa-normal-armeabi-v7a-1798853569.apk
+-rw-r--r--  1 runner runner 130039776 Jan  2 01:45 Yoru-13.5.0-024f0fa-normal-universal-1798853569.apk
+-rw-r--r--  1 runner runner  90165810 Jan  2 01:45 Yoru-13.5.0-024f0fa-normal-x86_64-1798853569.apk
+-rw-r--r--  1 runner runner 120561734 Jan  2 01:45 Yoru-13.5.0-024f0fa-plugin-arm64-v8a-1798853569.apk
+-rw-r--r--  1 runner runner 118755148 Jan  2 01:45 Yoru-13.5.0-024f0fa-plugin-armeabi-v7a-1798853569.apk
+20091:/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/plugin/java/com/chaquo/python/PyObject.java:28: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+20094:/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/plugin/java/com/chaquo/python/PyObject.java:31: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+20097:/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/plugin/java/com/chaquo/python/PyObject.java:239: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+20100:/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/plugin/java/com/chaquo/python/StaticProxy.java:4: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+20103:/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/plugin/java/com/chaquo/python/PyProxy.java:4: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+20106:/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/plugin/java/com/chaquo/python/DynamicProxy.java:4: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+20109:/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/plugin/java/com/chaquo/python/PyInvocationHandler.java:7: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+20112:/home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/src/plugin/java/com/chaquo/python/PyCtorMarker.java:7: warning: [dep-ann] deprecated item is not annotated with @Deprecated
+20498:BUILD SUCCESSFUL in 12m 30s
+----
+R.raw.channel_create (0x7f110025) — fps=60, frames=180, mono=false
+R.raw.utyan_passcode (0x7f110191) — fps=60, frames=180, mono=false
+R.raw.utyan_gallery (0x7f11018e) — fps=60, frames=180, mono=false
+R.raw.statistic_preload (0x7f110130) — fps=60, frames=180, mono=false
+R.raw.voice_outlined (0x7f11019f) — fps=60, frames=24, mono=false
+R.raw.gift_broken (0x7f110070) — fps=60, frames=180, mono=false
+R.raw.msg_emoji_cat (0x7f1100b0) — fps=60, frames=60, mono=false
+R.raw.permission_request_contacts (0x7f1100ca) — fps=60, frames=120, mono=false
+R.raw.chats_unarchive (0x7f110030) — fps=60, frames=50, mono=false
+R.raw.caption_hide (0x7f110021) — fps=60, frames=20, mono=false
+R.raw.call_accept (0x7f110014) — fps=60, frames=180, mono=false
+R.raw.speed_1to15 (0x7f11011b) — fps=60, frames=75, mono=false
+R.raw.smile_to_sticker (0x7f110111) — fps=60, frames=12, mono=false
+R.raw.ic_unpin (0x7f11008c) — fps=60, frames=120, mono=false
+R.raw.profile_leave (0x7f1100f7) — fps=60, frames=48, mono=false
+R.raw.safari_30 (0x7f110108) — fps=60, frames=180, mono=false
+R.raw.permission_request_apk (0x7f1100c8) — fps=60, frames=180, mono=false
+R.raw.tab_colors (0x7f11014d) — fps=60, frames=17, mono=false
+R.raw.profile_voicechat (0x7f1100fa) — fps=60, frames=48, mono=false
+R.raw.msg_emoji_smiles (0x7f1100b5) — fps=60, frames=60, mono=false
+R.raw.write_contacts_fab_icon (0x7f1101be) — fps=60, frames=49, mono=false
+R.raw.sound_on (0x7f110116) — fps=60, frames=61, mono=false
+R.raw.biz_map (0x7f110005) — fps=60, frames=180, mono=false
+R.raw.tab_poll_reverse (0x7f110160) — fps=60, frames=5, mono=false
+R.raw.stories_intro_go_forward (0x7f110134) — fps=60, frames=38, mono=false
+R.raw.keyboard_to_smile (0x7f11009d) — fps=60, frames=12, mono=false
+R.raw.cake (0x7f110013) — fps=60, frames=180, mono=false
+R.raw.permission_request_location (0x7f1100cc) — fps=60, frames=60, mono=false
+R.raw.notify_toggle (0x7f1100c1) — fps=60, frames=80, mono=false
+R.raw.monetize (0x7f1100ad) — fps=60, frames=45, mono=false
+R.raw.passcode_lock_close (0x7f1100c5) — fps=60, frames=39, mono=false
+R.raw.email_check_inbox (0x7f110049) — fps=60, frames=141, mono=false
+R.raw.premium_gift (0x7f1100e0) — fps=60, frames=180, mono=false
+R.raw.photo_spoiler (0x7f1100d8) — fps=60, frames=180, mono=false
+R.raw.imported (0x7f110091) — fps=60, frames=120, mono=false
+R.raw.qr_resistance_dog (0x7f110100) — fps=60, frames=180, mono=false
+R.raw.ubuntu_30 (0x7f110186) — fps=60, frames=180, mono=false
+R.raw.tsv_setup_monkey_idle1 (0x7f110182) — fps=60, frames=30, mono=false
+R.raw.qr_matrix (0x7f1100ff) — fps=60, frames=180, mono=false
+R.raw.name_hide (0x7f1100bc) — fps=60, frames=20, mono=false
+R.raw.contact_check (0x7f110036) — fps=60, frames=45, mono=false
+R.raw.msg_emoji_objects (0x7f1100b3) — fps=60, frames=60, mono=false
+R.raw.boosts (0x7f110008) — fps=60, frames=49, mono=false
+R.raw.caption_down (0x7f110020) — fps=60, frames=35, mono=false
+R.raw.msg_emoji_travel (0x7f1100b6) — fps=60, frames=60, mono=false
+R.raw.hand_1 (0x7f11007b) — fps=60, frames=720, mono=false
+R.raw.dartloop (0x7f11003c) — fps=60, frames=90, mono=false
+R.raw.wallet_diamond_white (0x7f1101b6) — fps=60, frames=121, mono=false
+R.raw.topics_top (0x7f110177) — fps=60, frames=157, mono=false
+R.raw.tab_colors_reverse (0x7f11014e) — fps=60, frames=5, mono=false
+R.raw.import_progress (0x7f110090) — fps=60, frames=57, mono=false
+R.raw.photo_marker (0x7f1100d5) — fps=60, frames=30, mono=false
+R.raw.download_progress (0x7f110045) — fps=60, frames=50, mono=false
+R.raw.media_shrink (0x7f1100ac) — fps=60, frames=20, mono=false
+R.raw.swipe_disabled (0x7f110140) — fps=60, frames=30, mono=false
+R.raw.player_prev (0x7f1100dd) — fps=60, frames=25, mono=false
+R.raw.permission_request_folder (0x7f1100cb) — fps=60, frames=240, mono=false
+R.raw.camera_flip (0x7f11001a) — fps=60, frames=40, mono=false
+R.raw.group_pip_delete_icon (0x7f11007a) — fps=60, frames=66, mono=false
+R.raw.info (0x7f110093) — fps=60, frames=45, mono=false
+R.raw.voice_and_video_cg_2 (0x7f11019c) — fps=60, frames=15, mono=false
+R.raw.tab_checklist_reverse (0x7f11014c) — fps=60, frames=5, mono=false
+R.raw.tab_calls (0x7f110149) — fps=60, frames=6, mono=false
+R.raw.utyan_empty2 (0x7f11018d) — fps=60, frames=180, mono=false
+R.raw.convert_video (0x7f110039) — fps=60, frames=38, mono=false
+R.raw.qr_login (0x7f1100fd) — fps=60, frames=360, mono=false
+R.raw.tab_files (0x7f110152) — fps=60, frames=17, mono=false
+R.raw.tab_reply (0x7f110161) — fps=60, frames=17, mono=false
+R.raw.tab_gallery_reverse (0x7f110155) — fps=60, frames=5, mono=false
+R.raw.msg_stories_archive (0x7f1100b7) — fps=60, frames=27, mono=false
+R.raw.msg_story_keep (0x7f1100b9) — fps=60, frames=46, mono=false
+R.raw.import_loop (0x7f11008f) — fps=60, frames=180, mono=false
+R.raw.tab_sticker (0x7f110164) — fps=60, frames=17, mono=false
+R.raw.code_laptop (0x7f110033) — fps=60, frames=64, mono=false
+R.raw.permission_request_camera (0x7f1100c9) — fps=60, frames=60, mono=false
+R.raw.gram_reverse (0x7f110079) — fps=60, frames=10, mono=false
+R.raw.star_reaction_effect2 (0x7f110128) — fps=60, frames=83, mono=false
+R.raw.topics_sidebar (0x7f110175) — fps=60, frames=100, mono=false
+R.raw.sun (0x7f11013b) — fps=60, frames=36, mono=false
+R.raw.stories_intro_go_back (0x7f110133) — fps=60, frames=40, mono=false
+R.raw.done (0x7f110040) — fps=60, frames=120, mono=false
+R.raw.swipe_unpin (0x7f110145) — fps=60, frames=48, mono=false
+R.raw.photo_pen (0x7f1100d7) — fps=60, frames=30, mono=false
+R.raw.voip_record_start (0x7f1101af) — fps=60, frames=64, mono=false
+
+> Task :TMessagesProj:generatePluginStagingStringResourceIdsAsset
+Generated 13980 string resource IDs: /home/runner/work/Yoru-Android/Yoru-Android/TMessagesProj/build/generated/stringResourceIds/pluginStaging/assets/string_resource_ids.bin
+Size: 111844 bytes
+
+> Task :TMessagesProj:expandPluginStagingArtProfileWildcards
+> Task :TMessagesProj:mergePluginStagingAssets
+> Task :TMessagesProj:compressPluginStagingAssets
+> Task :TMessagesProj:convertShrunkResourcesToBinaryNormalStaging
+> Task :TMessagesProj:optimizeNormalStagingResources
+> Task :TMessagesProj:l8DexDesugarLibNormalStaging
+> Task :TMessagesProj:compileNormalStagingArtProfile
+> Task :TMessagesProj:minifyPluginStagingWithR8
+> Task :TMessagesProj:packageNormalStaging
+> Task :TMessagesProj:createNormalStagingApkListingFileRedirect
+> Task :TMessagesProj:assembleNormalStaging
+> Task :TMessagesProj:convertShrunkResourcesToBinaryPluginStaging
+> Task :TMessagesProj:optimizePluginStagingResources
+> Task :TMessagesProj:l8DexDesugarLibPluginStaging
+> Task :TMessagesProj:compilePluginStagingArtProfile
+> Task :TMessagesProj:packagePluginStaging
+> Task :TMessagesProj:createPluginStagingApkListingFileRedirect
+> Task :TMessagesProj:assemblePluginStaging
+> Task :TMessagesProj:assembleStaging
+
+[Incubating] Problems report is available at: file:///home/runner/work/Yoru-Android/Yoru-Android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 12m 30s
+489 actionable tasks: 291 executed, 198 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.2/userguide/configuration_cache_enabling.html
